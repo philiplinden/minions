@@ -2,18 +2,17 @@
 
 ## Install
 
-1. Clone this repo (or your fork) inside your Obsidian vault folder, or anywhere, and pass `--target`:
+1. Clone this repo (or your fork) inside your Obsidian vault folder and run the installer with `--yes`:
 
 ```bash
 cd /path/to/your-vault
 git clone https://github.com/philiplinden/minions.git
-cd minions
-bash scripts/launchme.sh            # or: bash scripts/launchme.sh --target /path/to/vault
+bash minions/scripts/launchme.sh --yes
 ```
 
-Needs `bash` and `jq`. On Windows, run it from Git Bash or WSL.
+`--yes` skips every prompt. It installs into the folder that contains the repo, and only if that folder has `.obsidian/` (open it once in Obsidian). To install somewhere else, add `--target /path/to/vault`. Without `--yes` the installer asks first. It needs `bash` and `jq`; on Windows, run it from Git Bash or WSL.
 
-2. Open Claude Code in the vault folder and say **"initialize the vault"**. Setup is short: terms, the seven folders, a vault map, a profile. It then offers an optional interview (your tools, optional boundaries, active threads, how you dictate, how you use Claude).
+2. Open Claude Code in the vault folder and say anything. The dispatcher notices that `Meta/vault-map.md` or `Meta/user-profile.md` is missing and starts setup by itself (you can also say **"initialize the vault"**). Setup is short: terms, the seven folders, a vault map, a profile. It then offers an optional interview (your tools, optional boundaries, active threads, how you dictate, how you use Claude).
 
 3. Try **`/braindump`** and talk.
 
@@ -36,7 +35,7 @@ your-vault/
 
 ```bash
 git pull
-bash scripts/updateme.sh
+bash scripts/updateme.sh --yes
 ```
 
 ## Other Claude clients

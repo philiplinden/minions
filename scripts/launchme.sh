@@ -11,6 +11,9 @@
 # the vault's platform directory.
 #
 # Options:
+#   --yes, -y            Non-interactive: no prompts. Installs into the folder
+#                        that contains this repo (it must contain .obsidian/)
+#                        or into --target. Safe to re-run; same as an update.
 #   --target <path>      Override the vault destination path
 # =============================================================================
 
@@ -25,13 +28,22 @@ resolve_paths "${BASH_SOURCE[0]}"
 # ── Parse args ─────────────────────────────────────────────────────────────
 PLATFORM="claude-code"
 TARGET_OVERRIDE=""
+ASSUME_YES=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --target)    TARGET_OVERRIDE="$2"; shift 2 ;;
-    *) die "Unknown argument: $1 (use --target <path>)" ;;
+    --yes|-y)    ASSUME_YES=1; shift ;;
+    --target)    [[ $# -ge 2 ]] || die "--target needs a path"; TARGET_OVERRIDE="$2"; shift 2 ;;
+    *) die "Unknown argument: $1 (use --yes and/or --target <path>)" ;;
   esac
 done
 [[ -n "$TARGET_OVERRIDE" ]] && VAULT_DIR="$TARGET_OVERRIDE"
+
+# A bare --yes installs into the parent folder of this repo. Only do that
+# unattended if the parent looks like an Obsidian vault.
+if [[ $ASSUME_YES -eq 1 && -z "$TARGET_OVERRIDE" && ! -d "$VAULT_DIR/.obsidian" ]]; then
+  die "$VAULT_DIR has no .obsidian/ folder, so it does not look like a vault. Open it once in Obsidian, or pass --target <vault path>."
+fi
+[[ -d "$VAULT_DIR" ]] || die "Directory not found: $VAULT_DIR"
 
 # ── Banner ────────────────────────────────────────────────────────────────────
 print_banner "Setup        "
@@ -40,13 +52,15 @@ echo -e "   Vault:  ${BOLD}${VAULT_DIR}${NC}"
 echo ""
 
 # ── Confirm vault location ────────────────────────────────────────────────────
-if [[ -z "$TARGET_OVERRIDE" ]]; then
+if [[ -z "$TARGET_OVERRIDE" && $ASSUME_YES -eq 0 ]]; then
   echo -e "${BOLD}Is this your Obsidian vault folder?${NC}"
   echo -e "   ${DIM}${VAULT_DIR}${NC}"
   echo ""
   echo -e "   ${BOLD}y)${NC} Yes, install here"
   echo -e "   ${BOLD}n)${NC} No, let me type the correct path"
-  if ! read -r -p "   > " CONFIRM 2>/dev/null; then CONFIRM=""; fi
+  if ! read -r -p "   > " CONFIRM 2>/dev/null; then
+    die "No input available. Re-run with --yes to install without prompts."
+  fi
 
   if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
     echo ""
@@ -72,11 +86,17 @@ if [[ $EXISTING -eq 1 ]]; then
   echo -e "   ${BOLD}The installer will overwrite core files. Custom agents are never deleted.${NC}"
   echo -e "   ${DIM}Your vault notes are never touched.${NC}"
   echo ""
-  echo -e "   ${BOLD}c)${NC} Continue"
-  echo -e "   ${BOLD}q)${NC} Quit"
-  if ! read -r -p "   > " ANSWER 2>/dev/null; then ANSWER=""; fi
-  if [[ ! "$ANSWER" =~ ^[Cc]$ ]]; then
-    echo ""; info "Installation cancelled."; echo ""; exit 0
+  if [[ $ASSUME_YES -eq 1 ]]; then
+    info "--yes given: continuing."
+  else
+    echo -e "   ${BOLD}c)${NC} Continue"
+    echo -e "   ${BOLD}q)${NC} Quit"
+    if ! read -r -p "   > " ANSWER 2>/dev/null; then
+      die "No input available. Re-run with --yes to install without prompts."
+    fi
+    if [[ ! "$ANSWER" =~ ^[Cc]$ ]]; then
+      echo ""; info "Installation cancelled."; echo ""; exit 0
+    fi
   fi
 fi
 
@@ -197,10 +217,8 @@ if [[ $DEP_COUNT -gt 0 ]]; then
   warn "$DEP_COUNT file(s) were deprecated (moved to .claude/deprecated/)"
 fi
 echo ""
-echo -e "   ${BOLD}Next steps:${NC}"
-echo -e "   1. Open Claude Code in your vault folder"
-echo -e "   2. Say: ${BOLD}\"Initialize my vault\"${NC}"
-echo -e "   3. The Architect will guide you through setup"
+echo -e "   ${BOLD}Next step:${NC} open Claude Code in your vault folder and say hello."
+echo -e "   ${DIM}On a vault that has not been set up, it offers to start setup by itself.${NC}"
 echo ""
 echo -e "   ${DIM}To update after a git pull: bash scripts/updateme.sh${NC}"
 echo ""

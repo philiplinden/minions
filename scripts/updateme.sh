@@ -9,6 +9,7 @@
 #   bash scripts/updateme.sh
 #
 # Options:
+#   --yes, -y            Non-interactive: no confirmation prompt
 #   --target <path>      Override the vault destination path
 # =============================================================================
 
@@ -23,10 +24,12 @@ resolve_paths "${BASH_SOURCE[0]}"
 # ── Parse args ─────────────────────────────────────────────────────────────
 PLATFORM="claude-code"
 TARGET_OVERRIDE=""
+ASSUME_YES=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --target)    TARGET_OVERRIDE="$2"; shift 2 ;;
-    *) die "Unknown argument: $1" ;;
+    --yes|-y)    ASSUME_YES=1; shift ;;
+    --target)    [[ $# -ge 2 ]] || die "--target needs a path"; TARGET_OVERRIDE="$2"; shift 2 ;;
+    *) die "Unknown argument: $1 (use --yes and/or --target <path>)" ;;
   esac
 done
 [[ -n "$TARGET_OVERRIDE" ]] && VAULT_DIR="$TARGET_OVERRIDE"
@@ -45,11 +48,17 @@ echo -e "   ${DIM}Custom agents in .${_FW_DIR_NAME}/agents/ are never overwritte
 echo -e "   ${DIM}Custom content between MBIFC markers in references is preserved.${NC}"
 echo -e "   ${DIM}Your vault notes are never touched.${NC}"
 echo ""
-echo -e "   ${BOLD}c)${NC} Continue"
-echo -e "   ${BOLD}q)${NC} Quit"
-if ! read -r -p "   > " ANSWER 2>/dev/null; then ANSWER=""; fi
-if [[ ! "$ANSWER" =~ ^[Cc]$ ]]; then
-  echo ""; info "Update cancelled."; echo ""; exit 0
+if [[ $ASSUME_YES -eq 1 ]]; then
+  info "--yes given: continuing."
+else
+  echo -e "   ${BOLD}c)${NC} Continue"
+  echo -e "   ${BOLD}q)${NC} Quit"
+  if ! read -r -p "   > " ANSWER 2>/dev/null; then
+    die "No input available. Re-run with --yes to update without prompts."
+  fi
+  if [[ ! "$ANSWER" =~ ^[Cc]$ ]]; then
+    echo ""; info "Update cancelled."; echo ""; exit 0
+  fi
 fi
 echo ""
 

@@ -68,3 +68,48 @@ test_install_into_a_temp_vault_produces_expected_layout() {
 test_regression_snapshot_matches_build() {
   bash "$ROOT/tests/regression/run.sh" >/dev/null 2>&1 || { echo "snapshot differs; run tests/regression/take-snapshot.sh if intended"; return 1; }
 }
+
+test_dispatcher_starts_onboarding_on_an_unset_up_vault() {
+  grep -q '^## First session' "$ROOT/DISPATCHER.md" || { echo "dispatcher has no First session section"; return 1; }
+  sed -n '/^## First session/,/^## What exists/p' "$ROOT/DISPATCHER.md" | grep -q '/onboarding' || { echo "First session does not invoke /onboarding"; return 1; }
+}
+
+# Copies the repo (without .git/dist) into a throwaway vault as <vault>/minions.
+_stage_vault() {
+  local v; v="$(mktemp -d)"
+  mkdir -p "$v/minions"
+  (cd "$ROOT" && tar --exclude=.git --exclude=dist -cf - .) | (cd "$v/minions" && tar -xf -)
+  echo "$v"
+}
+
+test_yes_flag_installs_and_updates_without_a_terminal() {
+  command -v jq >/dev/null || { echo "jq missing, skipping"; return 0; }
+  local v rc=0; v="$(_stage_vault)"
+  mkdir -p "$v/.obsidian"
+  bash "$v/minions/scripts/launchme.sh" --yes </dev/null >/dev/null 2>&1 || { echo "launchme --yes failed"; rc=1; }
+  [[ -f "$v/CLAUDE.md" && -f "$v/.claude/agents/sorter.md" ]] || { echo "install missing files"; rc=1; }
+  # second run is an existing install: must continue without a prompt
+  bash "$v/minions/scripts/launchme.sh" --yes </dev/null >/dev/null 2>&1 || { echo "re-run with --yes failed"; rc=1; }
+  bash "$v/minions/scripts/updateme.sh" --yes </dev/null >/dev/null 2>&1 || { echo "updateme --yes failed"; rc=1; }
+  rm -rf "$v"
+  return $rc
+}
+
+test_yes_flag_refuses_a_folder_that_is_not_a_vault() {
+  command -v jq >/dev/null || { echo "jq missing, skipping"; return 0; }
+  local v rc=0; v="$(_stage_vault)"
+  if bash "$v/minions/scripts/launchme.sh" --yes </dev/null >/dev/null 2>&1; then echo "installed into a folder with no .obsidian"; rc=1; fi
+  [[ ! -e "$v/CLAUDE.md" ]] || { echo "wrote CLAUDE.md anyway"; rc=1; }
+  rm -rf "$v"
+  return $rc
+}
+
+test_without_yes_and_without_input_the_installer_stops() {
+  command -v jq >/dev/null || { echo "jq missing, skipping"; return 0; }
+  local v rc=0; v="$(_stage_vault)"
+  mkdir -p "$v/.obsidian"
+  if bash "$v/minions/scripts/launchme.sh" </dev/null >/dev/null 2>&1; then echo "installed with no input and no --yes"; rc=1; fi
+  [[ ! -e "$v/CLAUDE.md" ]] || { echo "wrote CLAUDE.md anyway"; rc=1; }
+  rm -rf "$v"
+  return $rc
+}

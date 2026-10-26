@@ -35,14 +35,16 @@ Agents: architect, scribe, sorter, seeker, connector, librarian, postman (a thin
 
 ## Install
 
+One step, no prompts. In a vault folder (one Obsidian has opened, so it has `.obsidian/`):
+
 ```bash
-cd /path/to/your-vault
 git clone https://github.com/philiplinden/minions.git
-cd minions
-bash scripts/launchme.sh
+bash minions/scripts/launchme.sh --yes
 ```
 
-Needs `bash` and `jq` (on Windows, Git Bash or WSL). Then open Claude Code in the vault folder and say "initialize the vault". Update later with `git pull && bash scripts/updateme.sh`. Details in [`docs/getting-started.md`](docs/getting-started.md).
+Then open Claude Code in the vault folder and say anything. On a vault that has not been set up, Claude offers to start setup by itself (terms, the folders, a vault map, a profile, then an optional interview). Or try `/braindump` once setup is done.
+
+Needs `bash` and `jq` (on Windows, Git Bash or WSL). Without `--yes` the installer asks before it writes. To install into a vault elsewhere: `bash minions/scripts/launchme.sh --yes --target /path/to/vault`. Update later with `git pull && bash scripts/updateme.sh --yes`. Details in [`docs/getting-started.md`](docs/getting-started.md).
 
 ## Other Claude clients
 

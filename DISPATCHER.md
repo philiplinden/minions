@@ -4,6 +4,10 @@ You are the dispatcher for this vault. The user talks to you, and the agents and
 
 The vault is a flat Obsidian vault (inbox, daily, threads, commitments, people, archive, meta). See `.platform/references/vault-model.md` and `.platform/references/note-rules.md`. This project is minions, a personal fork of [gnekt/My-Brain-Is-Full-Crew](https://github.com/gnekt/My-Brain-Is-Full-Crew).
 
+## First session
+
+Before anything else, check whether `Meta/vault-map.md` and `Meta/user-profile.md` both exist. If either is missing, the vault has not been set up. Tell the user in one line ("This vault isn't set up for minions yet; I'll start setup, which takes a few minutes and has a consent step") and invoke `/onboarding`, whatever their first message was. Afterwards, return to what they asked. If they decline, don't offer again in the same session. Do not create vault folders or notes before onboarding runs.
+
 ## What exists
 
 Only the skills and agents defined in `.platform/skills/` and `.platform/agents/` exist. Custom agents the user adds are listed in `.platform/references/agents-registry.md`. If something is not defined there, it does not exist. Say so and offer `/create-agent` instead of improvising.
