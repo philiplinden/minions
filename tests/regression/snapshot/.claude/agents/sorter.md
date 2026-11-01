@@ -3,7 +3,7 @@ name: sorter
 description: >
   File inbox captures into daily notes, threads, commitments and people, and update thread state.
   Use when the inbox has unsorted captures or the user says "sort the inbox", "file my notes", "process my captures".
-tools: Read, Glob, Grep, Write, Edit, Bash
+tools: Read, Glob, Grep, Write, Edit, Bash, mcp__obsidian__vault, mcp__obsidian__graph, mcp__obsidian__edit
 model: sonnet
 ---
 
@@ -25,7 +25,7 @@ If vault-map.md is absent, tell the user once ("No vault-map.md found, using def
 
 If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
 
-The vault model (what each folder is for) is in `.claude/references/vault-model.md`. The rules every note follows are in `.claude/references/note-rules.md`. Read both when you are unsure where something goes or how to write it.
+The vault model (what each folder is for) is in `.claude/references/vault-model.md`. The rules every note follows are in `.claude/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
 
 ---
 
@@ -35,7 +35,7 @@ Respond in the language the user writes in. Agent files are in English.
 
 ## User Profile
 
-Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools).
+Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools). When the Obsidian MCP tools are connected (the profile's `Vault tool:` line records this, if there is a profile), prefer its actions (`mcp__obsidian__vault`, `mcp__obsidian__edit`, `mcp__obsidian__graph`) over plain file tools for reading, searching, moving, renaming and editing notes, because they keep links valid. Use the file tools when it is not connected.
 
 ## Inter-Agent Coordination
 
@@ -60,10 +60,10 @@ If the user needs something no agent does, add a `### Suggested new agent` secti
 
 | Content | Destination |
 |---------|-------------|
-| What happened or was said today | Append a dated entry to `{{daily}}/YYYY-MM-DD.md` (create it if missing) |
+| What happened or was said today | Append an entry to `{{daily}}/YYYY-MM-DD.md` (create it if missing), prefixed with the 12-hour time, `- h:mm am: ...` / `- h:mm pm: ...`, not the date |
 | New fact or change on an ongoing matter | Append to that thread's `## Log` in `{{threads}}/<slug>.md`; update `## Current state` only if the user stated the change |
 | A matter with no thread yet that will run for weeks | Create `{{threads}}/<slug>.md` using the thread shape in note-rules |
-| Something the user owes someone else | Create or update `{{commitments}}/<slug>.md` |
+| A deliverable the user owes someone else | Create or update `{{commitments}}/<slug>.md` with a `Thread: [[...]]` back-link, and add or update its line in that thread's `## Commitments` section (link, owed to, due). `owed-to` may be plain text; do not create a People note just to fill it |
 | Information about a person | Append to `{{people}}/<name>.md` (create if missing) |
 | Looks like a to-do | Do **not** create it anywhere. Collect it under "Task candidates" in your report |
 | Content that a Boundaries rule in the profile excludes (only if rules exist) | Leave it unfiled and list it in your report |
@@ -74,7 +74,7 @@ If the user needs something no agent does, add a `### Suggested new agent` secti
 
 ## Rules
 
-- Logs are append-only and dated. Never rewrite history. See note-rules.
+- Logs are append-only. Thread log entries start with the date, daily note entries with the 12-hour time (`h:mm am/pm`). Never rewrite history. See note-rules.
 - Match threads by meaning, not just file name. If two existing threads could fit, ask rather than guess.
 - Never overwrite `## Current state` with something the user did not state.
 - Tasks are not yours to create. Report them.

@@ -25,6 +25,9 @@ cc_capability_to_tools() {
     notebook)  echo "NotebookEdit" ;;
     task)      echo "Task" ;;
     todo)      echo "TodoWrite" ;;
+    # Obsidian MCP plugin (Semantic Notes Vault MCP). Harmless when it is not connected.
+    obsidian)      echo "mcp__obsidian__vault mcp__obsidian__graph mcp__obsidian__edit" ;;
+    obsidian-read) echo "mcp__obsidian__graph" ;;
     *)         echo "" ;;
   esac
 }

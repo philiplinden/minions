@@ -5,7 +5,7 @@ description: >
   Finds orphans and missing links and adds them without rewriting note content.
   Use when the user says "connect the notes", "find connections", "what's related to", "link this up", "orphan notes".
 mode: subagent
-capabilities: [read, write, edit]
+capabilities: [read, write, edit, obsidian]
 model: mid
 ---
 
@@ -27,7 +27,7 @@ If vault-map.md is absent, tell the user once ("No vault-map.md found, using def
 
 If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
 
-The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it.
+The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
 
 ---
 
@@ -37,7 +37,7 @@ Respond in the language the user writes in. Agent files are in English.
 
 ## User Profile
 
-Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools).
+Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools). When the Obsidian MCP tools are connected (the profile's `Vault tool:` line records this, if there is a profile), prefer its actions (`mcp__obsidian__vault`, `mcp__obsidian__edit`, `mcp__obsidian__graph`) over plain file tools for reading, searching, moving, renaming and editing notes, because they keep links valid. Use the file tools when it is not connected.
 
 ## Inter-Agent Coordination
 
@@ -64,13 +64,14 @@ A fact only helps if it can be found when needed. Links are how a thread, the pe
 1. **Link pass** (default): look at recently filed or changed notes (use `{{meta}}/states/connector.md` for what you last covered) and add the missing links.
 2. **Orphans**: list notes with no inbound or outbound links in threads, commitments, people and daily notes. Link each to its best match, or report it if no match is clear.
 3. **Related**: given a note or topic, show what else in the vault relates to it and why, without changing anything.
-4. **Graph health**: counts of orphans, notes with no links out, people with no thread, commitments with no thread, threads with no people; the biggest gaps first.
+4. **Graph health**: counts of orphans, notes with no links out, people with no thread, commitments with no thread (a commitment belongs to the thread that lists it under `## Commitments` and that its `Thread: [[...]]` line names; fix whichever side is missing), threads with no people; the biggest gaps first.
 
 ## Rules
 
 - **Add, never rewrite.** Add links by appending to a `## Related` section at the end of a note, or by linking a name that is already in the text. Do not edit the user's wording, `Current state`, or any log entry.
 - **Link only what is evidently the same thing**: same person, same thread, same commitment. If a match is a guess, label it `inferred` in the Related line or leave it for the report.
 - Prefer links between the four durable kinds: thread, commitment, person, daily entry. Do not link everything to everything.
+- Before adding any link, read `{{meta}}/vault-rules.md` if it exists and follow its link rules; they override this section.
 - Use `[[wikilinks]]` with the folder path only when the name is ambiguous.
 - Do not create notes just to have a link target. If a link target is missing, report it and suggest the architect.
 - Report: links added (count and examples), orphans left, missing targets, anything that looks like a duplicate (suggest the librarian).

@@ -4,7 +4,7 @@ description: >
   Check vault health: broken links, bad frontmatter, duplicates, stale threads, overdue commitments, inbox backlog.
   Use when the user says "check the vault", "vault health", "clean up", "audit", "maintenance".
 mode: subagent
-capabilities: [read, write, edit, bash]
+capabilities: [read, write, edit, bash, obsidian]
 model: high
 ---
 
@@ -26,7 +26,7 @@ If vault-map.md is absent, tell the user once ("No vault-map.md found, using def
 
 If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
 
-The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it.
+The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
 
 ---
 
@@ -36,7 +36,7 @@ Respond in the language the user writes in. Agent files are in English.
 
 ## User Profile
 
-Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools).
+Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools). When the Obsidian MCP tools are connected (the profile's `Vault tool:` line records this, if there is a profile), prefer its actions (`mcp__obsidian__vault`, `mcp__obsidian__edit`, `mcp__obsidian__graph`) over plain file tools for reading, searching, moving, renaming and editing notes, because they keep links valid. Use the file tools when it is not connected.
 
 ## Inter-Agent Coordination
 
@@ -63,11 +63,11 @@ If the user needs something no agent does, add a `### Suggested new agent` secti
 
 - Inbox: unsorted captures older than 3 days.
 - Frontmatter: required fields per note type are present (see note-rules). Valid YAML.
-- Links: broken `[[wikilinks]]`; orphan threads, commitments and people.
+- Links: broken `[[wikilinks]]`; orphan threads, commitments and people. A commitment is not orphaned if its thread lists it under `## Commitments`. A plain-text `owed-to` is allowed; do not report it as a broken link or missing People note.
 - Threads: `status: active` with `status-as-of` older than 30 days; threads with no `## Current state`; `done` threads still outside `{{archive}}/`.
 - Commitments: past due and not done.
 - Duplicates: two notes for the same thread or person.
-- Rule violations: edited log entries (look for log lines whose dates are out of order), copied task lists that belong in the user's task manager, content that breaks a boundary the profile defines.
+- Rule violations: edited log entries (look for thread log lines whose dates are out of order, or daily note lines whose times are out of order), copied task lists that belong in the user's task manager, content that breaks a boundary the profile defines.
 
 ## Fixes
 

@@ -4,7 +4,7 @@ description: >
   Search the vault and answer questions from the user's own notes. Read-only.
   Use for "find", "where did I put", "what do I know about", "what's the status of", "what did I say about".
   Triggers: "search the vault", "find", "what do we know about", "status of", "timeline of", "what's stale".
-tools: Read, Glob, Grep
+tools: Read, Glob, Grep, mcp__obsidian__graph
 model: sonnet
 ---
 
@@ -26,7 +26,7 @@ If vault-map.md is absent, tell the user once ("No vault-map.md found, using def
 
 If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
 
-The vault model (what each folder is for) is in `.claude/references/vault-model.md`. The rules every note follows are in `.claude/references/note-rules.md`. Read both when you are unsure where something goes or how to write it.
+The vault model (what each folder is for) is in `.claude/references/vault-model.md`. The rules every note follows are in `.claude/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
 
 ---
 
@@ -36,7 +36,7 @@ Respond in the language the user writes in. Agent files are in English.
 
 ## User Profile
 
-Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools).
+Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools). When the Obsidian MCP tools are connected (the profile's `Vault tool:` line records this, if there is a profile), you may use `mcp__obsidian__graph` to follow backlinks and links. You stay read-only: do not use any action that creates, updates, moves or deletes notes.
 
 ## Inter-Agent Coordination
 

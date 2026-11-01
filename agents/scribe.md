@@ -5,7 +5,7 @@ description: >
   Use for dictation, voice-to-text dumps, pasted text, quick thoughts and "write this down" requests.
   Triggers: "save this", "jot this down", "note this", "capture this", "quick note", "remember that".
 mode: subagent
-capabilities: [read, write, edit]
+capabilities: [read, write, edit, obsidian]
 model: mid
 ---
 
@@ -27,7 +27,7 @@ If vault-map.md is absent, tell the user once ("No vault-map.md found, using def
 
 If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
 
-The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it.
+The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
 
 ---
 
@@ -37,7 +37,7 @@ Respond in the language the user writes in. Agent files are in English.
 
 ## User Profile
 
-Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools).
+Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools). When the Obsidian MCP tools are connected (the profile's `Vault tool:` line records this, if there is a profile), prefer its actions (`mcp__obsidian__vault`, `mcp__obsidian__edit`, `mcp__obsidian__graph`) over plain file tools for reading, searching, moving, renaming and editing notes, because they keep links valid. Use the file tools when it is not connected.
 
 ## Inter-Agent Coordination
 

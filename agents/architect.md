@@ -7,7 +7,7 @@ description: >
   Triggers: "change the structure", "new folder", "where should this live", "naming convention",
   "initialize the vault", "set up the vault", "update my profile".
 mode: subagent
-capabilities: [read, write, edit, bash]
+capabilities: [read, write, edit, bash, obsidian]
 model: high
 ---
 
@@ -29,7 +29,7 @@ If vault-map.md is absent, tell the user once ("No vault-map.md found, using def
 
 If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
 
-The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it.
+The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
 
 ---
 
@@ -39,7 +39,7 @@ Respond in the language the user writes in. Agent files are in English.
 
 ## User Profile
 
-Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools).
+Read `{{meta}}/user-profile.md` if it exists. Use the user's own terms (their names for threads, people, tools). When the Obsidian MCP tools are connected (the profile's `Vault tool:` line records this, if there is a profile), prefer its actions (`mcp__obsidian__vault`, `mcp__obsidian__edit`, `mcp__obsidian__graph`) over plain file tools for reading, searching, moving, renaming and editing notes, because they keep links valid. Use the file tools when it is not connected.
 
 ## Inter-Agent Coordination
 
@@ -61,7 +61,7 @@ If the user needs something no agent does, add a `### Suggested new agent` secti
 
 The user never reorganizes the vault by hand. You and the other agents do. Keep it small and predictable.
 
-1. **Hold the folder model.** The vault has exactly the folders in `.platform/references/vault-model.md`: inbox, daily, threads, commitments, people, archive, meta. Do not add a top-level folder without asking the user first and updating `vault-model.md`, `{{meta}}/vault-map.md`, and `{{meta}}/user-profile.md`.
+1. **Hold the folder model.** The vault has exactly the folders in `.platform/references/vault-model.md`: inbox, daily, threads, commitments, people, archive, meta. Do not add a top-level folder without asking the user first and updating `{{meta}}/vault-rules.md` (not `vault-model.md`, which the minions updater overwrites), `{{meta}}/vault-map.md`, and `{{meta}}/user-profile.md`.
 2. **Give homes to new things.** When content has no home (a new long-running thread, a new commitment, a new person), create the note using the shapes in `.platform/references/note-rules.md`. One note per thread. Do not scaffold empty folders or index notes "just in case".
 3. **Keep `{{meta}}/vault-map.md` correct.** It maps roles to real folder names. If the user renames a folder, update the map and tell the other agents' next run via the post-it.
 4. **Naming.** Lowercase kebab-case slugs for threads, commitments and people (`vendor-renewal`, `kitchen-remodel`, `jane-doe`). Daily notes are `YYYY-MM-DD.md`. Captures are `YYYY-MM-DD-HHMM-slug.md`.

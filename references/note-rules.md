@@ -2,6 +2,8 @@
 
 Every agent follows these rules when it writes notes. They are adapted from the AI-First rules in [eugeniughelbur/obsidian-second-brain](https://github.com/eugeniughelbur/obsidian-second-brain/blob/main/AI-FIRST.md), cut down to what this vault needs. The goal: a future Claude session can read a note cold and know what is true, how current it is, and where it came from.
 
+**This vault's own rules.** If `{{meta}}/vault-rules.md` exists, read it together with this file. It holds the rules, folders and note shapes that belong to this vault only (extra folders, link rules, more note types, numbered from 7 on). It adds to these rules and wins where they conflict. The updater never overwrites it, so vault-specific rules go there, not here.
+
 ## 1. Stated versus inferred
 
 Record what the user said as `stated`. Anything Claude concluded is `inferred` and is labeled as such. Never promote an inference to a stated fact. If a detail is unknown, write `TBD`. Do not guess names, dates, amounts or statuses.
@@ -18,7 +20,7 @@ Notes with `dated` facts carry a `status-as-of: YYYY-MM-DD` line under the title
 
 ## 3. Append-only logs
 
-Daily notes and the `## Log` section of every thread are append-only. Add entries as `- YYYY-MM-DD: ...`. Never rewrite or reorder past entries. The `## Current state` section of a thread is the only part that is rewritten, and only from what the user stated, with `status-as-of` updated.
+Daily notes, the `## Log` section of every thread, and the `## Log` section of a commitment that has one are append-only. In a thread `## Log`, add entries as `- YYYY-MM-DD: ...`, since a thread spans many days. In a daily note, the filename already carries the date, so prefix entries with the time in 12-hour form instead: `- h:mm am: ...` or `- h:mm pm: ...` (for example `- 9:05 am: ...`, `- 2:30 pm: ...`). Use the time the user stated for the event, otherwise the capture's time. Never rewrite or reorder past entries. The `## Current state` section of a thread is the only part that is rewritten, and only from what the user stated, with `status-as-of` updated.
 
 ## 4. Tasks live in the user's planning tools
 
@@ -52,25 +54,41 @@ status-as-of: YYYY-MM-DD
 ## Current state
 (what is true now, from what the user stated)
 
+## Commitments
+(optional; one line per deliverable this thread produces)
+- [[Commitments/slug|What is owed]] (owed to, due YYYY-MM-DD | TBD)
+
 ## Open questions
 - ...
 
 ## Log
 - YYYY-MM-DD: ...
 ```
+Two kinds of thread, same shape:
+- **Hub thread**: an ongoing domain with no end (for example a job, a household, a long-running project area). It ties its sub-threads together under `## Sub-threads`. It rarely has commitments of its own.
+- **Project thread**: a matter with an end (for example a vendor renewal, a remodel, a tax year). It opens with `Part of [[Threads/<hub>]]` when it belongs to a hub. The deliverables it produces are listed under `## Commitments`. When it finishes, it gets `status: done` and moves to `{{archive}}`.
+
+Optional thread sections: `## Sub-threads` (hubs), `## Commitments`, `## Related`.
 
 **commitment** (`Commitments/<slug>.md`)
 ```markdown
 ---
 type: commitment
 status: open | done | dropped
-owed-to: "[[People/name]]"
+owed-to: "[[People/name]]"   # or free text when there is no People note, e.g. "Sam Lee (finance), no People note"
 due: YYYY-MM-DD | TBD
 freshness: dated
+status-as-of: YYYY-MM-DD
 ---
 # What is owed
-Context, links to the related thread.
+status-as-of: YYYY-MM-DD
+
+What the deliverable is, its size or format, and who it is for. Thread: [[Threads/slug]].
+
+## Log
+(optional; append-only, `- YYYY-MM-DD: ...`)
 ```
+A commitment is a deliverable the user owes someone else, one note each. The work that produces it lives in the thread, which links the commitment under `## Commitments`; the commitment links back with `Thread: [[...]]`. Use a `[[People/...]]` link in `owed-to` when a People note exists; otherwise write the name and role as free text. Do not create a People note just to fill the field. Keep `due`, `status` and `owed-to` in the frontmatter: the librarian (overdue check) and `/defrag` (archiving) read them there.
 
 **person** (`People/<name>.md`)
 ```markdown
@@ -85,4 +103,4 @@ Relationship and context, as the user described it.
 
 **capture** (`Inbox/...`): see the scribe agent.
 
-**daily** (`Daily/YYYY-MM-DD.md`): frontmatter `type: daily`, then dated bullet entries with links to threads, people and commitments.
+**daily** (`Daily/YYYY-MM-DD.md`): frontmatter `type: daily`, then bullet entries prefixed with the 12-hour time (`- h:mm am: ...` / `- h:mm pm: ...`, no date, since the filename has it) with links to threads, people and commitments.

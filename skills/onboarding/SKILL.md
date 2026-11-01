@@ -26,7 +26,7 @@ If vault-map.md is absent, tell the user once ("No vault-map.md found, using def
 
 If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
 
-The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it.
+The vault model (what each folder is for) is in `.platform/references/vault-model.md`. The rules every note follows are in `.platform/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
 
 ---
 
@@ -44,6 +44,7 @@ You are the Architect. Onboarding has two stages. **Stage 1 (setup)** is short a
 4. **Write the post-it after every answer** to `{{meta}}/states/architect.md` (current stage, section, answers so far). On start, read it and resume where you stopped.
 5. **Start minimal.** Do not ask for more than the user wants to give. Everything beyond the basics grows later through use, or by re-running the interview.
 6. **Do not create tasks.** The user's task manager owns tasks. Do not write to it from onboarding.
+7. **Prefer the Obsidian MCP when it is connected.** If tools from an Obsidian MCP server are available (for example `mcp__obsidian__vault`, `mcp__obsidian__edit`, `mcp__obsidian__graph`), use their actions to read, search, create, move and rename notes during onboarding, because they go through Obsidian and keep links valid. Use plain file tools only when no Obsidian MCP is connected. Never claim it is connected without calling one of its actions to check.
 
 ## Stage 1: Setup
 
@@ -117,6 +118,7 @@ terms-accepted-date: "YYYY-MM-DD"
 <stated>
 ## Tools
 Planning tools: TBD (name, time scale, what it holds)
+Vault tool: TBD (see Stage 1, step 5)
 Other tools: TBD
 ## Boundaries
 None set. Everything is in scope.
@@ -137,7 +139,28 @@ Check that these exist; if not, create them from the installed copies or from `.
 
 Tell the user what these two files are for in one sentence each.
 
-### 5. Offer the interview
+### 5. Suggest the Obsidian MCP plugin
+
+Suggest it once, briefly, and let the user decide. Install nothing and change no settings without their say-so.
+
+> "Optional: the community plugin **Semantic Notes Vault MCP** (by Aaron Bockelie, `github.com/aaronsb`) runs an MCP server inside Obsidian. When it is connected to Claude, I can read, search, move and rename notes through Obsidian itself, so links stay valid when notes move, and I can follow backlinks. It works on desktop only and runs while Obsidian is open. Do you want to set it up?"
+
+Check whether the plugin is already installed: `.obsidian/plugins/semantic-vault-mcp/manifest.json` exists in the vault. Then:
+
+- **Not installed, user wants it:** tell them to install it from Settings, Community plugins, Browse (search for the plugin name), enable it, and note the address and API key shown in its settings. Do not ask them to paste the API key into the chat.
+- **Installed, not connected to Claude:** the server only runs inside Obsidian. Claude has to be pointed at it separately. Claude Code needs it added as an HTTP MCP server with the address and API key from the plugin's settings. The Claude desktop app needs it added as a custom connector. Give the steps for the surface the user named in Stage 2, section E (or ask which one), and tell them the session may need a restart before the tools appear. Do not write the API key into any file for them.
+- **Connected:** confirm by calling one read-only action (for example `mcp__obsidian__system` with `info`), and report only what it returns.
+- **User declines or skips:** record `skipped` and carry on with plain file tools.
+
+Record the outcome on the `Vault tool:` line of `{{meta}}/user-profile.md`, using only what the user said and what the check returned:
+
+- Connected: `Vault tool: Obsidian MCP (Semantic Notes Vault MCP), prefer its actions (vault, edit, graph) over plain file edits for reading, searching, moving and renaming notes. Fall back to file tools when it is not connected.`
+- Not set up: `Vault tool: plain file tools (Obsidian MCP skipped)`.
+- Not decided: `Vault tool: TBD`.
+
+Agents read the profile, so this line is how they learn the preference.
+
+### 6. Offer the interview
 
 Say that setup is done, then ask whether to run the interview now, later, or never. If not now, stop. Log in `{{meta}}/agent-log.md`.
 
@@ -171,7 +194,7 @@ Ask these, one group at a time. Do not assume any answer.
 
 1. Which Claude surfaces do you use? (Claude Code in a terminal; the Claude desktop app, including Claude Code in it; the Claude mobile app; claude.ai in a browser; other agent tools; other.)
 2. Where do you usually dictate or capture thoughts: phone, desktop, both? Which app?
-3. Which of these should be able to read or write this vault? For each, how does it reach the files today: Claude Code opened in the vault folder; an Obsidian MCP server (which one); the filesystem connector; Remote Control; none yet?
+3. Which of these should be able to read or write this vault? For each, how does it reach the files today: Claude Code opened in the vault folder; an Obsidian MCP server (which one; if none, point to the Semantic Notes Vault MCP plugin from Stage 1, step 5); the filesystem connector; Remote Control; none yet?
 4. Which connectors or MCP servers are connected in each surface (task manager, tracker, Gmail, Calendar, Obsidian, others)?
 5. Do you use Projects with custom instructions in the chat apps? Would you be willing to add a short instruction pointing at `Meta/protocol.md`?
 6. When you dictate on your phone, what do you want to happen: filed right away, saved to the inbox for later, or just answered?
@@ -182,7 +205,7 @@ Record the answers under `## How I use Claude` as a table: surface, what it is u
 Then write `{{meta}}/client-setup.md` with one short section per surface the user named, using only what they said, covering:
 
 - **Claude Code in the vault folder**: open Claude Code in the vault root. `CLAUDE.md`, agents, skills and hooks load automatically. Say "initialize"/"sort the inbox"/`/braindump`.
-- **Claude desktop / mobile / web chat with a vault tool** (an Obsidian MCP or filesystem connector): these do not read `.claude/` or `CLAUDE.md`. Give a paste-ready instruction block for the user's Project instructions or first message: "Read `Meta/protocol.md` in the vault and follow it. Write captures to `Inbox/` only. Do not move or delete notes."
+- **Claude desktop / mobile / web chat with a vault tool** (an Obsidian MCP or filesystem connector): these do not read `.claude/` or `CLAUDE.md`. Give a paste-ready instruction block for the user's Project instructions or first message: "Read `Meta/protocol.md` in the vault and follow it. Write captures to `Inbox/` only. Do not move or delete notes. If Obsidian MCP tools are available, use their actions to read and search notes instead of other file access." Leave out the Obsidian MCP sentence if the user has no Obsidian MCP.
 - **Claude mobile app**: only the connectors that app supports can reach the vault (the app's remote connectors, not a local server on the PC). If the user wants phone dictation filed, offer the options they have: Claude Code Remote Control (`claude remote-control` in the vault folder, PC on), a remote-reachable vault tool, or dictating into a chat and pasting it into Claude Code later. Say plainly that you have not verified current mobile capabilities and the user should check Anthropic's current docs.
 - **Other agent tools**: they can read `AGENTS.md` at the vault root, which points to `Meta/protocol.md`.
 
