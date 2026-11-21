@@ -12,9 +12,9 @@ Keeping a note system tidy takes time that busy weeks don't have, and the system
 
 Three things to know:
 
-- **Flat vault.** Seven folders: `Inbox`, `Daily`, `Threads`, `Commitments`, `People`, `Archive`, `Meta`. No PARA tree, no maps of content, no template folder.
-- **Rules for notes.** What the user said is marked as stated and Claude's reading as inferred. Unknowns are `TBD`. Logs are append-only. Each thread has a "current state" with an as-of date. See [`references/note-rules.md`](references/note-rules.md).
-- **Tasks live in your planning tools** (a daily planner like Sunsama, a longer-range tracker, Linear; whatever the profile names). Notes reference them. Claude lists task candidates and creates them only after confirmation.
+- **Small vault.** Seven role folders (`Inbox`, `Daily`, `Threads`, `Commitments`, `People`, `Archive`, `Meta`), plus areas the user approves, each with an agent-maintained `_map.md`, and a root `Home.md` showing what is active.
+- **One rules file.** A vault's own rules live in `Meta/vault-rules.md`; every agent and skill reads it. Vaults without one fall back to the short defaults in [`references/note-rules.md`](references/note-rules.md). What the user said is stated; summaries, maps and current states agents derive are marked `(derived, unconfirmed)` until confirmed.
+- **Tasks live in your planning tools** (whatever the profile names). Notes reference them. Claude lists task candidates and creates them only after confirmation.
 - **No boundaries by default.** Onboarding asks if you want any (topics or systems to keep out); the default is none, and you can add them later.
 
 ## Use
@@ -24,14 +24,13 @@ Three things to know:
 | `/braindump` | Dictate. Claude captures, files notes automatically, lists task candidates, asks before sending anything to the task manager. |
 | "save this" | The scribe writes a capture to `Inbox/`. |
 | "sort the inbox" / `/inbox-triage` | Files captures into daily notes, threads, commitments, people. |
-| "what's the status of the vendor renewal?" | The seeker answers from the thread note and says how old the status is. |
-| "check the vault" / `/vault-audit` | Broken links, stale threads, overdue commitments, duplicates. |
-| `/defrag`, `/deep-clean`, `/tag-garden` | Keep the vault findable: archive done work, relocate old logs, merge duplicates, clean tags, add aliases for your own words. |
-| "connect the notes" | The connector adds missing links and finds orphans. |
+| "what's the status of the vendor renewal?" | The seeker answers from `Home.md`, the area map or the thread's current state, and says which layer answered and how old it is. |
+| `/distill` | Rewrites a thread's current state and key decisions, regenerates an area map or `Home.md`, or digests a set of notes. |
+| `/tidy` (`quick` or `full`) | Checks the vault and writes a health report; `full` also archives done work, merges duplicates, fixes links and properties, and offers `/distill` for what is stale. |
 | "initialize the vault" | Short setup, then an optional interview. |
-| "create a new agent" | Adds a custom agent. |
+| "create a new agent" | Adds, edits, lists or removes a custom agent. |
 
-Agents: architect, scribe, sorter, seeker, connector, librarian, postman (a thin Gmail/Calendar layer over `gws`). Skills: braindump, onboarding, inbox-triage, vault-audit, defrag, deep-clean, tag-garden, create-agent, manage-agent. The dispatcher is [`DISPATCHER.md`](DISPATCHER.md) (installed as `CLAUDE.md`).
+Agents: scribe, sorter, seeker, librarian, architect, postman (a thin Gmail/Calendar layer over `gws`). Skills: braindump, inbox-triage, distill, tidy, onboarding, create-agent. The dispatcher is [`DISPATCHER.md`](DISPATCHER.md) (installed as `CLAUDE.md`).
 
 ## Install
 
@@ -48,7 +47,7 @@ Needs `bash` and `jq` (on Windows, Git Bash or WSL). Without `--yes` the install
 
 ## Other Claude clients
 
-Agents, skills, hooks and `CLAUDE.md` work in Claude Code only. Other clients (desktop chat, mobile app, claude.ai, other agent tools) can still read and add to the vault through a vault tool such as an Obsidian MCP server or a filesystem connector. The installer puts a plain-markdown `Meta/protocol.md` and a vault-root `AGENTS.md` in the vault for them; the onboarding interview asks how you use Claude and writes `Meta/client-setup.md` for your setup. Phone dictation into the full setup can go through Claude Code Remote Control ([`docs/mobile-access.md`](docs/mobile-access.md)), which relies on upstream's documentation and has not been tested here.
+Agents, skills, hooks and `CLAUDE.md` work in Claude Code only. Other clients (desktop chat, mobile app, claude.ai, other agent tools) can still read and add to the vault through a vault tool such as an Obsidian MCP server or a filesystem connector. The installer creates a plain-markdown `Meta/protocol.md` and a vault-root `AGENTS.md` for them once; after that both belong to the vault. The onboarding interview records how you use Claude in the profile. Phone dictation into the full setup can go through Claude Code Remote Control ([`docs/mobile-access.md`](docs/mobile-access.md)), which relies on upstream's documentation and has not been tested here.
 
 ## Growing it
 
@@ -57,15 +56,15 @@ See [`docs/growing.md`](docs/growing.md): how to add skills and agents, and a ta
 ## Layout
 
 ```
-agents/       seven agents
-skills/       nine skills
-references/   vault-model, note-rules, registry, orchestration, agent template
-vault/        files copied into the vault (protocol.md, AGENTS.md)
+agents/       six agents
+skills/       six skills
+references/   default note-rules and vault-model (for vaults without Meta/vault-rules.md), agent registry
+vault/        files created once in the vault (protocol.md, AGENTS.md)
 hooks/        protect system files, validate frontmatter
 orchestra/    vault-stats, vault-inbox
 adapters/     builds the Claude Code output
 scripts/      launchme.sh, updateme.sh, build.sh
-mcp/          Gmail and Google Calendar connector definitions
+mcp/          Gmail and Google Calendar connector definitions (fresh installs only)
 tests/        bash tests and a build snapshot
 ```
 

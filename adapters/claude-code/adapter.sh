@@ -178,7 +178,8 @@ adapter_translate_hooks() {
     # Generate the wrapper
     local wrapper_file="$out_dir/${name}-wrapper.sh"
     local cc_event; cc_event="$(cc_event_to_native "$event")"
-    sed -e "s/__HOOK_NAME__/$name/g" -e "s/__EVENT_NAME__/$event/g" "$template" > "$wrapper_file"
+    # Strip CR so a Windows checkout of the template still yields a runnable script.
+    sed -e 's/\r$//' -e "s/__HOOK_NAME__/$name/g" -e "s/__EVENT_NAME__/$event/g" "$template" > "$wrapper_file"
     chmod +x "$wrapper_file"
 
     # Build the settings.json entry for this hook

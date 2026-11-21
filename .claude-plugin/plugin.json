@@ -1,7 +1,7 @@
 {
   "name": "minions",
   "version": "0.1.0",
-  "description": "A personal Claude Code setup for an Obsidian vault: dictation goes in, gets filed into threads, commitments and people, and tasks stay in Sunsama. Forked from My-Brain-Is-Full-Crew.",
+  "description": "A personal Claude Code setup for an Obsidian vault: dictation goes in, gets filed into threads, commitments and people, and tasks stay in your planning tool. Forked from My-Brain-Is-Full-Crew.",
   "author": {
     "name": "philiplinden",
     "url": "https://github.com/philiplinden"

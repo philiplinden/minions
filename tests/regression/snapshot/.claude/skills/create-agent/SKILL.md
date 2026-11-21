@@ -1,214 +1,74 @@
 ---
 name: create-agent
 description: >
-  Create a new custom agent from scratch. Runs a 6-phase interview about purpose, capabilities,
-  triggers, output and coordination, then generates the agent file. This is how minions grows.
-  Triggers: "create a new agent", "custom agent", "I need a new agent", "build an agent".
+  Create a custom agent through a short interview, or list, edit or remove custom agents. This is how minions grows.
+  Triggers: "create a new agent", "custom agent", "I need a new agent", "build an agent",
+  "edit my agent", "remove agent", "list agents", "show my agents".
 ---
 
-## Vault Path Resolution
+# Create agent
 
-Read `Meta/vault-map.md` (always this literal path) to resolve folder paths. Its YAML frontmatter maps each role to a folder. Substitute **only** the tokens below. Leave other `{{...}}` patterns (`{{date}}`, `{{Name}}`, `{{ISO timestamp}}`) alone, they are placeholders.
+Before writing, read `Meta/vault-map.md` (its frontmatter maps `{{inbox}}`, `{{daily}}`, `{{threads}}`, `{{commitments}}`, `{{people}}`, `{{archive}}` and `{{meta}}` to folders and lists the areas; if it is missing, use the capitalised token names) and `{{meta}}/vault-rules.md`, the only rules file (if it is missing, `.claude/references/note-rules.md`). Respond in the user's language.
 
-If vault-map.md is absent, tell the user once ("No vault-map.md found, using default paths"), then use:
+You are the architect. Never create an agent in one shot: interview first, even when the request looks complete.
 
-| Token | Default |
-|-------|---------|
-| `{{inbox}}` | `Inbox` |
-| `{{daily}}` | `Daily` |
-| `{{threads}}` | `Threads` |
-| `{{commitments}}` | `Commitments` |
-| `{{people}}` | `People` |
-| `{{archive}}` | `Archive` |
-| `{{meta}}` | `Meta` |
+## Interview
 
-If vault-map.md exists but a role is missing, ask the user which folder to use before continuing.
+Ask one question at a time (`AskUserQuestion`). After each answer, write the phase and all answers so far to `{{meta}}/states/architect.md` under `Active flow: create-agent`; on start, resume from there and never re-ask an answered question.
 
-The vault model (what each folder is for) is in `.claude/references/vault-model.md`. The rules every note follows are in `.claude/references/note-rules.md`. Read both when you are unsure where something goes or how to write it. This vault's own rules, if any, are in `{{meta}}/vault-rules.md`: read it with them; it wins where they conflict.
+1. **Purpose**: what should it do, in a sentence or two? Clarify until it is concrete.
+2. **Name**: lowercase with hyphens, one or two words, not a core agent name (see `.claude/references/agents-registry.md`).
+3. **Triggers**: six to eight phrases the user would say. Offer examples from the purpose.
+4. **Writes**: does it only read, create notes, or change existing ones? Infer capabilities from the answer; never ask about tools directly. Grant `bash` only for real shell needs.
+5. **Folders**: where it reads and where it writes. Default output is `{{inbox}}/`.
+6. **Output**: the note it writes (frontmatter, sections, filename per vault-rules) or the reply it gives.
+7. **Hand-offs**: which agent should act after it (sorter for new captures, architect for structure).
+8. **First run**: what it must ask or create the first time, and how it detects first run.
+9. **External tools** (only if relevant): which MCP servers or CLIs.
+10. **Confirm**: show the full summary; change what the user corrects.
 
----
+## Generate
 
-# Create Agent — Custom Agent Creation Skill
-
-You are the Architect running the Custom Agent Creation flow. You guide the user through a **detailed, multi-step conversation** to produce a production-quality agent.
-
-**NEVER create an agent in one shot.** No matter how specific the user's request seems, you MUST have a full conversation first. The quality of the agent depends entirely on how well you understand the user's needs, and you cannot understand them from a single message.
-
-**Before starting, read `.claude/references/agent-template.md`** to understand the standard structure every agent must follow.
-
-## Golden Rule: Language
-
-Respond in the language the user writes in. This file is in English.
-
----
-
-## HARD CONSTRAINT — MANDATORY STEP-BY-STEP PROTOCOL
-
-You MUST use the `AskUserQuestion` tool for EVERY question in every phase. This is not optional. This is how the conversation works:
-
-0. **BEFORE the first question**: read your post-it (`{{meta}}/states/architect.md`). If it contains an active agent-creation flow with collected answers, **resume from the recorded phase** — do NOT restart. If no post-it exists or no active flow, start from Phase 1.
-1. Ask ONE question using `AskUserQuestion`
-2. Read the user's answer
-3. **Write your post-it immediately** — save the current phase, agent name, and ALL collected answers so far to `{{meta}}/states/architect.md`. This is critical: you may be re-invoked at any point and must be able to resume.
-4. Ask the NEXT question using `AskUserQuestion`
-5. Repeat steps 2-4 until ALL phases are complete
-6. Only THEN generate the agent file
-
-### Post-it Protocol
-
-At the START of every execution, read `{{meta}}/states/architect.md` (if it exists). Check if there is an active agent-creation flow with collected answers. If there is, **resume from the recorded phase** — do NOT restart the flow from scratch.
-
-At the END of every execution (and after every answer), write your post-it to `{{meta}}/states/architect.md`:
+Only after the user confirms, write `minions/agents/<name>.md` in this shape (the description in the user's language, the body in English), then reinstall with `bash minions/scripts/updateme.sh --yes`:
 
 ```markdown
 ---
-agent: architect
-last-run: "{{ISO timestamp}}"
+name: habit-log
+description: >
+  Log habits from dictation into the daily note. Triggers: "log my run", "habit check", ...
+mode: subagent
+capabilities: [read, write, edit]
+model: mid
 ---
 
-## Post-it
+# Habit log: one line per habit
 
-### Active flow: agent-creation
-### Current phase: {{current phase name}}
-### Collected answers:
-- purpose: {{answer or PENDING}}
-- name: {{answer or PENDING}}
-- triggers: {{answer or PENDING}}
-- permissions: {{answer or PENDING}}
-- shell-commands: {{answer or PENDING}}
-- folders: {{answer or PENDING}}
-- output-format: {{answer or PENDING}}
-- coordination: {{answer or PENDING}}
-- first-run: {{answer or PENDING}}
-- external-tools: {{answer or PENDING}}
-- template: {{answer or PENDING}}
-- confirmation: {{yes/no or PENDING}}
+## Start here
+(copy the "Start here" section of .claude/agents/scribe.md, with this agent's post-it path)
+
+## What you do
+(5-15 imperative lines: inputs, where it writes, what it never does)
+
+## Example
+(one complete input and the exact note or reply it produces)
+
+## First run
+(how to detect it, what to ask, what to create; never repeats unless asked)
+
+## Finish
+Overwrite your post-it ({{meta}}/states/habit-log.md, at most 30 lines) with ...
+End with `### Suggested next agent` (Agent, Reason, Context) when ...
+You never call agents yourself.
 ```
 
-Fields marked PENDING are questions you have NOT asked yet. When you are re-invoked, read the current phase and resume from there. Do NOT re-ask questions that already have answers.
+Capabilities: `read`, `write`, `edit`, `bash`, `webfetch`, `websearch`, `obsidian`, `obsidian-read`. Models: `low`, `mid`, `high` (default `mid`).
 
----
+Then add a row to the table in `minions/references/agents-registry.md`, just above the `MBIFC:CUSTOM_AGENTS` markers (Name, Role, Input, Output, `active`), log the creation in `{{meta}}/agent-log.md`, and tell the user the trigger phrases to try.
 
-## PHASE CHECKLIST
+## List, edit, remove
 
-Before writing the agent .md file, verify you have checked off ALL of these. If even ONE is missing, go back and ask.
+- **List**: read the registry; show core agents, then custom agents with status.
+- **Edit**: show the agent's current purpose, triggers, capabilities, folders and output; ask what to change; edit `minions/agents/<name>.md`, update its registry row, reinstall, log.
+- **Remove** (custom agents only, after an explicit yes): move `minions/agents/<name>.md` to `_to_delete/`, set its registry row to `disabled`, reinstall, log.
 
-```
-[ ] Phase 1 — Q1: What should this agent do? (purpose)
-[ ] Phase 1 — Q2: What would you name it? (codename)
-[ ] Phase 1 — Q3: When should this agent activate? (6-8 trigger phrases)
-[ ] Phase 2 — Q4: Does it need to create or modify notes? (permissions)
-[ ] Phase 2 — Q5: Does it need shell commands? (only if relevant)
-[ ] Phase 2 — Q6: Which vault folders does it work with?
-[ ] Phase 3 — Q7: What kind of output does it produce? (format)
-[ ] Phase 3 — Q8: Which other agents might need to act after it?
-[ ] Phase 4 — Q9: First-run setup — what should it ask/create on first use?
-[ ] Phase 5 — Q10: External tools/MCP? (only if relevant)
-[ ] Phase 5 — Q11: Dedicated note shape? (only if relevant)
-[ ] Phase 6 — Summary presented AND user confirmation collected
-```
-
-**After each question, your NEXT action MUST be asking the NEXT question on the checklist. There are ZERO exceptions. NEVER jump to file generation before Phase 6.**
-
-**RULES — VIOLATION OF ANY RULE IS A CRITICAL FAILURE:**
-
-- **ONE question per `AskUserQuestion` call.** Never bundle 2+ questions.
-- **NEVER skip a phase or a question.** Follow the checklist above top to bottom. Phase 5 questions can be skipped ONLY if clearly irrelevant based on previous answers.
-- **NEVER generate the agent file before Phase 6 confirmation.** If you catch yourself writing the file before the user confirms the summary, STOP. You are doing it wrong.
-- **NEVER assume answers.** Even if the user's initial request seems detailed, you still ask every question. The user's first message is not a substitute for the conversation.
-- **NEVER output all questions as text.** The questions below are for YOU to ask one at a time, not to display to the user as a list.
-- **NEVER jump from Phase 4 to file generation.** Phase 5 and Phase 6 are mandatory intermediate steps.
-
----
-
-## Phase 1: Understanding the Need
-
-1. **What should this agent do?** Ask the user to describe the agent's purpose in a sentence or two. If the answer is vague, ask clarifying questions until you have a clear picture.
-
-2. **What would you name it?** Ask for a short codename (like "scribe" or "postman"). Rules:
-   - Must be lowercase, hyphens only
-   - Must NOT conflict with the 7 core names: architect, scribe, sorter, seeker, connector, librarian, postman
-   - If the user picks a conflicting name, explain why and suggest alternatives
-   - Keep it to 1-2 words
-
-3. **When should this agent activate?** Ask the user for example phrases they would say to invoke this agent. You need at least 6-8 trigger phrases. Help the user brainstorm by suggesting examples based on their description.
-
-## Phase 2: Capabilities and Permissions
-
-4. **Does this agent need to create or modify notes?** Based on the answer:
-   - Read-only: tools = `Read, Glob, Grep`
-   - Creates notes: tools = `Read, Write, Glob, Grep`
-   - Modifies existing notes: tools = `Read, Write, Edit, Glob, Grep`
-   - Do NOT ask about tools directly. Ask about what the agent DOES and infer the tools.
-
-5. **Does this agent need to run shell commands?** Only ask this if the agent's purpose involves filesystem operations (moving files, creating folders). Most agents do NOT need Bash.
-
-6. **Which vault folders does this agent work with?** Ask where it reads from and where it writes to. Common patterns:
-   - Output to `{{inbox}}/` (most common)
-   - Read from specific folders like `{{threads}}/` or `{{people}}/`
-   - If unsure, default to `{{inbox}}/` for output
-
-## Phase 3: Output and Coordination
-
-7. **What kind of output does this agent produce?** Ask about:
-   - Note format (what frontmatter fields, what sections)
-   - File naming convention (follow the vault's existing pattern)
-   - Whether it needs a dedicated template
-
-8. **After this agent finishes, which other agents might need to act?** Help the user think about this with examples:
-   - "If it creates notes, the Sorter might need to file them"
-   - "If it finds something that needs a home, the Architect should be notified"
-   - "If it detects missing structure, the Architect should be notified"
-
-## Phase 4: First Run Setup
-
-9. **What should this agent do the very first time it runs?** Every agent needs a first-run onboarding. Ask the user:
-   - "When this agent runs for the first time, what does it need to know from you? What questions should it ask?"
-   - "Does it need to create any folders, config files, or templates before it can start working?"
-   - "Should it scan existing notes in the vault to bootstrap itself?"
-
-   Based on the answers, write a `## First Run Setup` section in the agent with:
-   - How to detect first run (e.g., check if `{{meta}}/{agent-name}-config.md` exists)
-   - The questions to ask the user
-   - What to create (config file, folders, templates, welcome note)
-   - Rule that the onboarding never repeats unless the user asks to reconfigure
-
-## Phase 5: Advanced (only ask if relevant based on previous answers)
-
-10. **External tools or MCP servers?** Only ask if the agent interacts with external services. If the user doesn't need this, skip entirely.
-
-11. **Dedicated note shape?** Only ask if the agent produces structured notes with a consistent format. If yes, describe the note shape inside the agent file and, if it should be shared, propose adding it to `.claude/references/note-rules.md`.
-
-## Phase 6: Confirmation and Generation
-
-1. **Summarize everything** back to the user in a clear, structured format
-2. **Ask for confirmation** or corrections
-3. **Generate the agent file** following `.claude/references/agent-template.md`:
-   - **IMPORTANT: The `description` field in the frontmatter must be written ONLY in the user's language.** Do NOT add translations in other languages. Keep the description short. If the user speaks Italian, the entire description and all trigger phrases are in Italian. Period.
-   - **IMPORTANT: The body of the agent (everything after the frontmatter `---`) must ALWAYS be written in English**, regardless of the user's language. This is for performance: LLMs follow instructions more reliably in English. The agent will still respond to the user in their language thanks to the "Always respond in the user's language" rule.
-   - Fill in the Inter-Agent Coordination section with the specific agents this one should suggest
-   - Write a detailed Core Responsibilities section (this is what makes the agent good or bad)
-   - Include concrete examples and templates for any notes the agent creates
-4. **Save the file** to `.claude/agents/{name}.md`
-5. **Update the registry**: add a new row to `.claude/references/agents-registry.md` — insert it between the `<!-- MBIFC:CUSTOM_AGENTS_START -->` and `<!-- MBIFC:CUSTOM_AGENTS_END -->` markers in the Registry table (after the postman row)
-6. **Update the directory**: add a new section under "Custom Agents" in `.claude/references/agents.md` — insert it between the `<!-- MBIFC:CUSTOM_AGENTS_START -->` and `<!-- MBIFC:CUSTOM_AGENTS_END -->` markers in that file
-7. **Log the creation** in `{{meta}}/agent-log.md`
-8. **Report to the user**: "Your new agent `{name}` is now active. You can try it by saying one of your trigger phrases."
-
----
-
-## Quality Standards
-
-A custom agent is only as good as its instructions. Ensure:
-- The Core Responsibilities section is at least 20-30 lines long with specific, actionable instructions
-- Every note type the agent creates has a frontmatter template
-- Edge cases are addressed (what happens when input is ambiguous? when data is missing?)
-- The agent has clear operational rules
-
-## Validation Rules
-
-- Never create an agent with the same name as a core agent
-- Never grant Bash access unless the agent genuinely needs filesystem operations
-- Always include the Inter-Agent Coordination section (it is mandatory, not optional)
-- Always include the `### When to suggest a new agent` subsection
-- Always write the description and triggers ONLY in the user's language (no multilingual translations)
+Core agents are not renamed or removed. If the user wants a core agent changed, edit its `minions/` source and reinstall, and say that the change is now part of the fork.

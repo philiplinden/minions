@@ -1,7 +1,7 @@
 name: validate-frontmatter
-description: Warn on broken YAML frontmatter after writing .md files
+description: Report broken YAML frontmatter, and notes missing type or summary, after writing or editing .md files
 script: validate-frontmatter.sh
 triggers:
   - event: after-tool-use
-    match-tool: [write]
+    match-tool: [edit, write]
 exclude: []

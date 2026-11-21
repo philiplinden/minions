@@ -6,18 +6,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/protect-system-files.sh"
+            "command": "bash .claude/hooks/protect-system-files-wrapper.sh"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/validate-frontmatter.sh"
+            "command": "bash .claude/hooks/validate-frontmatter-wrapper.sh"
           }
         ]
       }

@@ -1,65 +1,80 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Hook: Validate Frontmatter (PostToolUse on Write)
+# Hook: Validate Frontmatter (after Write or Edit on a .md file)
 # =============================================================================
-# After writing a .md file to the vault, checks that YAML frontmatter is
-# properly formed. Obsidian relies on frontmatter for metadata, Dataview
-# queries, tags, and search. Broken frontmatter silently breaks all of this.
-#
-# Checks:
-#   1. If the file starts with ---, there must be a closing ---
-#   2. No tabs in frontmatter (YAML uses spaces only)
-#   3. Colons in values must be quoted
-#
-# Exit codes:
-#   0 = all good
-#   1 = warning (issue found, but operation is not blocked)
+# Errors (frontmatter Obsidian cannot parse) exit 2 with the message on stderr,
+# so the model sees it and fixes the note.
+# Warnings (a note without `type`, or without `summary` where one is expected)
+# exit 0 with the message on stderr; on Claude Code the same message is also
+# returned as additionalContext on stdout, which is how a PostToolUse hook
+# reaches the model when it exits 0.
+# Toolkit and config files (the platform dir, minions/, CLAUDE.md, AGENTS.md)
+# are not notes and are skipped.
 # =============================================================================
 
 INPUT=$(cat)
 PLATFORM_DIR=$(echo "$INPUT" | jq -r '.platform_dir // ".claude"' 2>/dev/null)
+FRAMEWORK=$(echo "$INPUT" | jq -r '.framework // ""' 2>/dev/null)
 FILE=$(echo "$INPUT" | jq -r '.args.file_path // ""' 2>/dev/null)
+CWD=$(echo "$INPUT" | jq -r '.cwd // ""' 2>/dev/null)
 
-# Skip if we can't extract a path
 [[ -z "$FILE" ]] && exit 0
-
-# Only check .md files
 [[ "$FILE" == *.md ]] || exit 0
-
-# Skip system files (agents, skills, references)
-[[ "$FILE" == *"$PLATFORM_DIR/"* ]] && exit 0
-
-# Skip if file doesn't exist (deleted or moved)
 [[ -f "$FILE" ]] || exit 0
 
-# ── Check 1: frontmatter delimiters ─────────────────────────────────────────
-FIRST_LINE=$(head -1 "$FILE")
+REL="$FILE"
+[[ -n "$CWD" && "$FILE" == "$CWD/"* ]] && REL="${FILE#"$CWD"/}"
+NAME=$(basename "$FILE")
+
+# ── Plumbing: not notes ─────────────────────────────────────────────────────
+case "$REL" in
+  "$PLATFORM_DIR"/*|*/"$PLATFORM_DIR"/*|minions/*|*/minions/*|.obsidian/*|.git/*|_to_delete/*) exit 0 ;;
+  CLAUDE.md|CLAUDE_ORIGINAL*.md|AGENTS.md|README.md) exit 0 ;;
+esac
+
+err() { echo "Frontmatter error in $REL: $1" >&2; exit 2; }
+
+# ── Errors: frontmatter that will not parse ─────────────────────────────────
+FM=""
+FIRST_LINE=$(head -1 "$FILE" | tr -d '\r')
 if [[ "$FIRST_LINE" == "---" ]]; then
-  # Count opening and closing delimiters (lines that are exactly ---)
-  DELIMITER_COUNT=$(grep -c "^---$" "$FILE" 2>/dev/null || echo "0")
-  if [[ "$DELIMITER_COUNT" -lt 2 ]]; then
-    echo "WARNING: Frontmatter in $(basename "$FILE") is missing the closing '---' delimiter. Obsidian will not parse metadata correctly."
-    exit 1
+  CLOSE=$(awk 'NR > 1 { sub(/\r$/, "") } NR > 1 && /^---$/ { print NR; exit }' "$FILE")
+  [[ -n "$CLOSE" ]] || err "no closing '---' line, so Obsidian will not read any property."
+  FM=$(sed -n "2,$((CLOSE - 1))p" "$FILE" | tr -d '\r')
+
+  if printf '%s\n' "$FM" | grep -q "$(printf '\t')"; then
+    err "tabs in the frontmatter; YAML indents with spaces. Lines: $(printf '%s\n' "$FM" | grep -n "$(printf '\t')" | head -3 | tr '\n' ' ')"
   fi
 
-  # Extract frontmatter content (between first and second ---)
-  FRONTMATTER=$(sed -n '2,/^---$/p' "$FILE" | head -n -1)
-
-  # ── Check 2: tabs in frontmatter ────────────────────────────────────────
-  TAB_CHAR="$(printf '\t')"
-  if echo "$FRONTMATTER" | grep -q "$TAB_CHAR"; then
-    TAB_LINES=$(echo "$FRONTMATTER" | grep -n "$TAB_CHAR" | head -3)
-    echo "WARNING: Frontmatter in $(basename "$FILE") contains tabs. YAML requires spaces for indentation. Lines with tabs: $TAB_LINES"
-    exit 1
-  fi
-
-  # ── Check 3: common YAML errors ────────────────────────────────────────
-  # Unquoted values with colons (e.g., "title: My Note: Part 2" breaks YAML)
-  if echo "$FRONTMATTER" | grep -qE '^[a-zA-Z_-]+: .+: '; then
-    PROBLEM_LINES=$(echo "$FRONTMATTER" | grep -nE '^[a-zA-Z_-]+: .+: ' | head -3)
-    echo "WARNING: Frontmatter in $(basename "$FILE") may have unquoted colons in values. Wrap the value in quotes to avoid YAML parse errors. Problem lines: $PROBLEM_LINES"
-    exit 1
-  fi
+  # An unquoted value that itself contains ": " breaks YAML (title: Part 1: Intro).
+  BAD=$(printf '%s\n' "$FM" | grep -nE "^[A-Za-z0-9_-]+: [^\"'[{|>].*: " | head -3 | tr '\n' ' ')
+  [[ -z "$BAD" ]] || err "a value contains ': ' and is not quoted; wrap it in double quotes. Lines: $BAD"
 fi
 
+# ── Warnings: the recall properties ─────────────────────────────────────────
+# Folder names come from Meta/vault-map.md when it exists.
+role() {
+  local v=""
+  [[ -n "$CWD" && -f "$CWD/Meta/vault-map.md" ]] && \
+    v=$(awk -v k="$1" '/^---/ { n++; next } n == 1 && $1 == k":" { print $2; exit }' "$CWD/Meta/vault-map.md" | tr -d '\r"')
+  echo "${v:-$2}"
+}
+INBOX=$(role inbox Inbox); DAILY=$(role daily Daily); META=$(role meta Meta)
+
+has() { printf '%s\n' "$FM" | grep -qE "^$1:[[:space:]]*[^[:space:]]"; }
+
+MISSING=""
+has type || MISSING="type"
+case "$REL" in
+  "$INBOX"/*|"$DAILY"/*|"$META"/*|Clippings/*|Journal/*|_index.md|*/_index.md) ;;
+  *) has summary || MISSING="${MISSING:+$MISSING and }summary" ;;
+esac
+
+if [[ -n "$MISSING" ]]; then
+  MSG="Note $REL has no $MISSING property. Add it (see Properties in Meta/vault-rules.md)."
+  echo "Warning: $MSG" >&2
+  if [[ "$FRAMEWORK" == "claude-code" ]]; then
+    jq -cn --arg m "$MSG" '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $m}}'
+  fi
+fi
 exit 0

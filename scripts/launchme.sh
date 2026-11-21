@@ -126,6 +126,7 @@ DEP_COUNT=0
 if [[ $EXISTING -eq 1 ]]; then
   DEP_COUNT=$(deprecate_removed "agents"     "$DIST_COMPONENTS_DIR/agents"     "$VAULT_COMPONENTS_DIR/agents")
   DEP_COUNT=$((DEP_COUNT + $(deprecate_removed "references" "$DIST_COMPONENTS_DIR/references" "$VAULT_COMPONENTS_DIR/references")))
+  DEP_COUNT=$((DEP_COUNT + $(deprecate_removed_skills "$DIST_SKILLS_DIR" "$VAULT_SKILLS_DIR")))
 fi
 
 # ── Ensure vault support dirs ─────────────────────────────────────────────────
@@ -185,16 +186,14 @@ fi
 
 install_dispatcher "$DISPATCHER_SRC" "$DISPATCHER_DST"
 
-# ── Vault-level files for other clients ──────────────────────────────────────
+# ── Vault-level files for other clients (created once, then the vault's) ─────
 if [[ -d "$REPO_DIR/vault" ]]; then
-  mkdir -p "$VAULT_DIR/Meta"
-  copy_if_changed "$REPO_DIR/vault/protocol.md" "$VAULT_DIR/Meta/protocol.md"
-  # AGENTS.md is created once and then belongs to the user
-  [[ -f "$VAULT_DIR/AGENTS.md" ]] || cp "$REPO_DIR/vault/AGENTS.md" "$VAULT_DIR/AGENTS.md"
+  install_vault_owned "$REPO_DIR/vault/protocol.md" "$VAULT_DIR/Meta/protocol.md"
+  install_vault_owned "$REPO_DIR/vault/AGENTS.md" "$VAULT_DIR/AGENTS.md"
 fi
 
-# ── MCP ───────────────────────────────────────────────────────────────────────
-[[ -f "$MCP_SRC" ]] && copy_if_changed "$MCP_SRC" "$MCP_DST"
+# ── MCP (fresh installs only; never overwrites an existing .mcp.json) ────────
+[[ $EXISTING -eq 0 && -f "$MCP_SRC" && ! -f "$MCP_DST" ]] && cp "$MCP_SRC" "$MCP_DST"
 
 # ── Done ──────────────────────────────────────────────────────────────────────
 echo ""

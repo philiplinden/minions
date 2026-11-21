@@ -44,6 +44,8 @@ print_banner "Update       "
 # ── Confirm ───────────────────────────────────────────────────────────────────
 _DISP_NAME="CLAUDE.md"; _FW_DIR_NAME="claude"
 echo -e "${BOLD}This will update core agents, skills, references, hooks, and ${_DISP_NAME}.${NC}"
+echo -e "   ${DIM}${_DISP_NAME} is replaced only if it has no local edits; otherwise the new copy goes to .${_FW_DIR_NAME}/${_DISP_NAME}.new.${NC}"
+echo -e "   ${DIM}Meta/protocol.md, AGENTS.md and .mcp.json belong to the vault and are not touched.${NC}"
 echo -e "   ${DIM}Custom agents in .${_FW_DIR_NAME}/agents/ are never overwritten or deleted.${NC}"
 echo -e "   ${DIM}Custom content between MBIFC markers in references is preserved.${NC}"
 echo -e "   ${DIM}Your vault notes are never touched.${NC}"
@@ -73,8 +75,6 @@ DIST_COMPONENTS_DIR="$DIST_DIR/.claude"
 VAULT_COMPONENTS_DIR="$VAULT_DIR/.claude"
 DISPATCHER_SRC="$DIST_DIR/CLAUDE.md"
 DISPATCHER_DST="$VAULT_DIR/CLAUDE.md"
-MCP_SRC="$DIST_DIR/.mcp.json"
-MCP_DST="$VAULT_DIR/.mcp.json"
 DIST_SKILLS_DIR="$DIST_COMPONENTS_DIR/skills"
 VAULT_SKILLS_DIR="$VAULT_COMPONENTS_DIR/skills"
 
@@ -84,6 +84,7 @@ manifest_migrate
 # ── Deprecate agents/refs removed from repo ──────────────────────────────────
 DEP_COUNT=$(deprecate_removed "agents"     "$DIST_COMPONENTS_DIR/agents"     "$VAULT_COMPONENTS_DIR/agents")
 DEP_COUNT=$((DEP_COUNT + $(deprecate_removed "references" "$DIST_COMPONENTS_DIR/references" "$VAULT_COMPONENTS_DIR/references")))
+DEP_COUNT=$((DEP_COUNT + $(deprecate_removed_skills "$DIST_SKILLS_DIR" "$VAULT_SKILLS_DIR")))
 
 # ── Ensure vault support dirs ─────────────────────────────────────────────────
 mkdir -p "$VAULT_DIR/Meta/states"
@@ -107,16 +108,12 @@ fi
 install_dispatcher "$DISPATCHER_SRC" "$DISPATCHER_DST"
 DISPATCHER_CHANGED=$_LAST_CHANGED
 
-# ── Vault-level files for other clients ──────────────────────────────────────
+# ── Vault-level files for other clients (created once, then the vault's) ─────
 if [[ -d "$REPO_DIR/vault" ]]; then
-  mkdir -p "$VAULT_DIR/Meta"
-  copy_if_changed "$REPO_DIR/vault/protocol.md" "$VAULT_DIR/Meta/protocol.md"
-  # AGENTS.md is created once and then belongs to the user
-  [[ -f "$VAULT_DIR/AGENTS.md" ]] || cp "$REPO_DIR/vault/AGENTS.md" "$VAULT_DIR/AGENTS.md"
+  install_vault_owned "$REPO_DIR/vault/protocol.md" "$VAULT_DIR/Meta/protocol.md"
+  install_vault_owned "$REPO_DIR/vault/AGENTS.md" "$VAULT_DIR/AGENTS.md"
 fi
-
-# ── MCP ───────────────────────────────────────────────────────────────────────
-[[ -f "$MCP_SRC" ]] && copy_if_changed "$MCP_SRC" "$MCP_DST"
+# .mcp.json is offered only by launchme.sh on a fresh install.
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

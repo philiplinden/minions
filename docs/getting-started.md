@@ -23,9 +23,9 @@ your-vault/
 ├── .claude/             agents, skills, hooks, references, settings.json
 ├── CLAUDE.md            the dispatcher (Claude Code reads this)
 ├── AGENTS.md            pointer for other agent tools (created once, yours to edit)
-├── .mcp.json            Gmail and Google Calendar connectors
+├── .mcp.json            Gmail and Google Calendar connectors (fresh installs only)
 └── Meta/
-    ├── protocol.md      rules any Claude client can follow (refreshed on update)
+    ├── protocol.md      what any Claude client may do (created once, yours to edit)
     ├── vault-map.md     role -> folder names
     ├── user-profile.md  you, in your words
     └── scripts/         vault-stats, vault-inbox
@@ -38,9 +38,11 @@ git pull
 bash scripts/updateme.sh --yes
 ```
 
+The update replaces `.claude/` with a fresh build. `CLAUDE.md` is replaced only if you have not edited it; otherwise the new version is written to `.claude/CLAUDE.md.new`. `Meta/protocol.md`, `AGENTS.md` and `.mcp.json` are never touched. Removed agents, references and skills move to `.claude/deprecated/`.
+
 ## Other Claude clients
 
-Claude desktop chat, the mobile app and claude.ai do not read `.claude/` or `CLAUDE.md`. They can still use the vault through a vault tool (an Obsidian MCP or filesystem connector) if you point them at `Meta/protocol.md`. The onboarding interview writes `Meta/client-setup.md` with the instructions for the surfaces you use. For phone dictation into the full setup, see [mobile-access.md](mobile-access.md).
+Claude desktop chat, the mobile app and claude.ai do not read `.claude/` or `CLAUDE.md`. They can still use the vault through a vault tool (an Obsidian MCP or filesystem connector) if you point them at `Meta/protocol.md`. The onboarding interview records the surfaces you use in your profile and gives you the one-line Project instruction to paste. For phone dictation into the full setup, see [mobile-access.md](mobile-access.md).
 
 ## Postman (optional)
 

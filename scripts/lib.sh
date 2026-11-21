@@ -129,7 +129,7 @@ merge_marked_file() {
   # Case 3: src has markers, dst doesn't → migration from old format
   if [[ $dst_has_markers -eq 0 ]]; then
     local custom_rows=""
-    local CORE_NAMES="architect scribe sorter seeker connector librarian postman"
+    local CORE_NAMES="architect scribe sorter seeker librarian postman"
     while IFS= read -r row; do
       local aname
       aname=$(printf '%s' "$row" | awk -F'|' '{gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2}')
@@ -312,7 +312,7 @@ deprecate_removed() {
 # USER_MUTABLE_REFS: space-separated list of reference filenames that may
 # contain user-added content between MBIFC markers. These use merge_marked_file
 # instead of copy_if_changed.
-USER_MUTABLE_REFS="agents-registry.md agents.md"
+USER_MUTABLE_REFS="agents-registry.md"
 
 install_agents() {
   local src_dir="$1" dst_dir="$2"
@@ -466,26 +466,67 @@ install_settings() {
 }
 
 # install_dispatcher <src_file> <dst_path>
-# Copies the source dispatcher file to the destination.
-# Backs up existing customized dispatcher before overwriting.
+# Installs the generated dispatcher (CLAUDE.md) without clobbering hand edits.
+# The checksum of the last installed copy is kept in the manifest
+# ([dispatcher] section). If the vault copy still matches it (or does not
+# exist), it is replaced. If it was edited by hand, it is left alone and the
+# new version is written to <platform dir>/CLAUDE.md.new for the user to merge.
+# Nothing is ever written next to the dispatcher in the vault root.
 # Sets _LAST_CHANGED.
 install_dispatcher() {
   local src="$1" dst="$2"
+  _LAST_CHANGED=0
   [[ -f "$src" ]] || return 0
+  local fw_dir="${PLATFORM_VAULT_DIR:-$VAULT_DIR/.claude}"
+  local new_sum; new_sum="$(cksum < "$src" | awk '{print $1}')"
+
   if [[ -f "$dst" ]] && ! diff -q "$src" "$dst" >/dev/null 2>&1; then
-    local dst_dir; dst_dir="$(dirname "$dst")"
-    local dst_base; dst_base="$(basename "$dst" .md)"
-    local backup
-    if [[ -f "$dst_dir/${dst_base}_ORIGINAL.md" ]]; then
-      backup="$dst_dir/${dst_base}_ORIGINAL_$(date +%Y%m%d_%H%M%S).md"
-    else
-      backup="$dst_dir/${dst_base}_ORIGINAL.md"
+    local cur_sum last_sum
+    cur_sum="$(cksum < "$dst" | awk '{print $1}')"
+    last_sum="$(manifest_read dispatcher | head -1)"
+    if [[ "$cur_sum" != "$last_sum" ]]; then
+      mkdir -p "$fw_dir"
+      cp "$src" "$fw_dir/$(basename "$dst").new"
+      warn "$(basename "$dst") has local edits; left as is. New version: $(basename "$fw_dir")/$(basename "$dst").new (merge it, or replace the file and re-run)."
+      return 0
     fi
-    cp "$dst" "$backup"
-    warn "Existing $(basename "$dst") backed up to $(basename "$backup")"
   fi
+
   copy_if_changed "$src" "$dst"
+  manifest_write "dispatcher" "$new_sum"
+  rm -f "$fw_dir/$(basename "$dst").new"
   [[ $_LAST_CHANGED -eq 1 && $VERBOSE_COPY -eq 1 ]] && info "Updated $(basename "$dst")" || true
+}
+
+# install_vault_owned <src> <dst>
+# Copies a vault-level file (Meta/protocol.md, AGENTS.md) only when it does not
+# exist yet. After that it belongs to the vault and updates never touch it.
+install_vault_owned() {
+  local src="$1" dst="$2"
+  [[ -f "$src" && ! -f "$dst" ]] || return 0
+  mkdir -p "$(dirname "$dst")"
+  cp "$src" "$dst"
+}
+
+# deprecate_removed_skills <src_dir> <dst_dir>
+# Skills listed in the manifest that are no longer in the build are moved to
+# <platform dir>/deprecated/skills/<name>, where the platform does not load them.
+# Prints the count to stdout.
+deprecate_removed_skills() {
+  local src_dir="$1" dst_dir="$2" count=0
+  local dep_dir="${PLATFORM_VAULT_DIR:-$VAULT_DIR/.claude}/deprecated/skills"
+  while IFS= read -r name; do
+    [[ -z "$name" ]] && continue
+    [[ -d "$src_dir/$name" ]] && continue
+    [[ -d "$dst_dir/$name" ]] || continue
+    mkdir -p "$dep_dir"
+    [[ -e "$dep_dir/$name" ]] && mv "$dep_dir/$name" "$dep_dir/$name.$(date +%Y%m%d%H%M%S)"
+    mv "$dst_dir/$name" "$dep_dir/$name"
+    manifest_remove "skills" "$name"
+    warn "Deprecated skill: $name -> $(basename "${PLATFORM_VAULT_DIR:-$VAULT_DIR/.claude}")/deprecated/skills/$name"
+    count=$((count + 1))
+  done < <(manifest_read "skills")
+  printf '%d' "$count"
 }
 
 # ── UI helpers ────────────────────────────────────────────────────────────────

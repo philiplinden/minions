@@ -98,7 +98,7 @@ Go to [claude.ai/code](https://claude.ai/code) on your phone. Your session will 
 
 Once connected, you use minions exactly as you would on your computer. Just type (or use voice input) and the agents respond:
 
-- "Braindump" and then dictate (files notes, then asks before sending tasks to Sunsama)
+- "Braindump" and then dictate (files notes, then asks before sending tasks to your planning tool)
 - "What's on my calendar tomorrow?" (Postman, once Google access is set up)
 - "What is the status of the 401k rollover?" (Seeker answers from the thread note)
 
