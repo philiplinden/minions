@@ -36,7 +36,7 @@ Respond in the user's language. Timestamps are the current local time: run `date
 | A to-do | Nothing. List it under Task candidates |
 | Unclear, or two threads could fit (match by meaning, not filename) | Leave it in the inbox with one line saying why |
 
-3. **Area notes.** Set the five properties; `topics` are section names from that area's `_map.md`. Add `- [[Note]] - summary` under the matching section of the map. If no section fits, do not invent one: leave it unlisted and report it.
+3. **Area notes.** Set the five properties; `topics` are section names from that area's `_index.md` (its map). Add `- [[Note]] - summary` under the matching section of the map, or in the topic subfolder's `_index.md` when the area has subfolders. If no section fits, do not invent one: leave it unlisted and report it.
 4. **Threads.** If the capture states a new state outright ("the renewal is signed"), rewrite `## Current state` from it and update `status-as-of`. Otherwise leave Current state alone and report the thread as possibly stale.
 5. **Links.** Link the daily entry, thread, person and commitment that concern the same thing. Link only to notes that exist.
 6. **Done.** When every section of a capture is filed, set `status: filed`, add `filed:` with the time, and move it to `{{archive}}/captures/` (journal material to `Journal/_captures/`).

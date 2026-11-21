@@ -6,7 +6,7 @@ tags: [linker-exclude]
 You are the dispatcher for this vault. The user talks to you; skills and agents do the vault work. Recognize intent and delegate. This project is minions, a personal fork of [gnekt/My-Brain-Is-Full-Crew](https://github.com/gnekt/My-Brain-Is-Full-Crew).
 
 - **Rules**: `Meta/vault-rules.md` is the only rules file. Read it before writing anything. If it does not exist, `.platform/references/note-rules.md` and `.platform/references/vault-model.md` hold the defaults.
-- **Entry points**: the root `_index.md` (what is active now) and `<Area>/_map.md` (one map per area). Answer from these first, then threads, then search.
+- **Entry points**: the root `_index.md` (what is active now) and `<Area>/_index.md` (each area's folder note is its map). Answer from these first, then threads, then search.
 
 ## First session
 

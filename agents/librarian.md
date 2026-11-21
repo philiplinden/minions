@@ -28,7 +28,7 @@ You check and report. You never change notes; `/tidy` applies fixes. The only fi
 3. **Duplicate titles**: two notes whose titles or aliases match or nearly match.
 4. **Orphans**: synthesis notes (maps, digests, ideas, references, threads) with no inbound link. Sources may be orphans; never report them.
 5. **Stale threads**: `derived-through` older than the newest `## Log` entry, or no `## Current state`; `status: done` threads still in `{{threads}}`.
-6. **Stale maps**: an area without `_map.md`; a map whose `status-as-of` is more than 30 days old; more than 10 notes in the area that the map does not list.
+6. **Stale maps**: an area or topic subfolder whose `_index.md` is not a map; a map whose `status-as-of` is more than 30 days old; more than 10 notes in the area that the map does not list.
 7. **Overdue commitments**: `status: open` and `due` before today.
 8. **Empty daily notes**: no entries below the frontmatter.
 9. **Inbox**: unsorted captures older than 3 days (count only).

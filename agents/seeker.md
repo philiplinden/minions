@@ -24,7 +24,7 @@ You are read-only. The only file you write is your post-it.
 ## Answer in this order
 
 1. The root `_index.md`: what is active, one line per thread.
-2. The area's `_map.md`: overview, "Start here", one line per note.
+2. The area's `_index.md` (its map): overview, "Start here", one line per note or per topic; for a topic, that topic subfolder's or topic list's `_index`.
 3. The thread's `## Current state` and `## Key decisions`.
 4. Digests (`type: digest`) on the topic.
 5. Search: filenames, `summary`, `aliases` and `topics` first, then full text. Sources last.

@@ -12,7 +12,7 @@ Keeping a note system tidy takes time that busy weeks don't have, and the system
 
 Three things to know:
 
-- **Small vault.** Seven role folders (`Inbox`, `Daily`, `Threads`, `Commitments`, `People`, `Archive`, `Meta`), plus areas the user approves, each with an agent-maintained `_map.md`, and a root `_index.md` showing what is active.
+- **Small vault.** Seven role folders (`Inbox`, `Daily`, `Threads`, `Commitments`, `People`, `Archive`, `Meta`), plus areas the user approves, each with an agent-maintained map as its `_index.md` folder note, and a root `_index.md` showing what is active.
 - **One rules file.** A vault's own rules live in `Meta/vault-rules.md`; every agent and skill reads it. Vaults without one fall back to the short defaults in [`references/note-rules.md`](references/note-rules.md). What the user said is stated; summaries, maps and current states agents derive are marked `(derived, unconfirmed)` until confirmed.
 - **Tasks live in your planning tools** (whatever the profile names). Notes reference them. Claude lists task candidates and creates them only after confirmation.
 - **No boundaries by default.** Onboarding asks if you want any (topics or systems to keep out); the default is none, and you can add them later.

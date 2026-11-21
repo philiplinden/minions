@@ -41,5 +41,5 @@ Report excerpt after `full`:
 - Archived: [[Kitchen remodel]] (done), [[Send Sam budget draft]] (done).
 - Merged: `Jane D.md` into [[Jane Doe]]; the other copy is in `_to_delete/`.
 - Properties: 14 notes `type: note` -> `reference`; tags `timekeeping` -> `topics: [timekeeping]` (9 notes).
-- Waiting for the user: 3 broken links with several candidates; /distill offered for [[Vendor renewal]] and `Lunar/_map.md`.
+- Waiting for the user: 3 broken links with several candidates; /distill offered for [[Vendor renewal]] and `Lunar/_index.md`.
 ```
