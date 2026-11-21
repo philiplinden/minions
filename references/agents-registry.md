@@ -1,6 +1,6 @@
 # Agent registry
 
-One row per agent. The dispatcher (`DISPATCHER.md`) routes from it. `/create-agent` adds custom agents to this table in the `minions/` source; rows between the markers are kept across updates in an installed copy. Skills are listed in the dispatcher, not here.
+One row per agent. The dispatcher (`DISPATCHER.md`) routes from it. `/create-agent` adds custom agents to this table in the `.minions/` source; rows between the markers are kept across updates in an installed copy. Skills are listed in the dispatcher, not here.
 
 | Name | Role | Input | Output | Status |
 |------|------|-------|--------|--------|

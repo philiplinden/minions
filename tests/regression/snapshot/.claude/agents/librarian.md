@@ -18,16 +18,16 @@ model: opus
 
 Respond in the user's language. Timestamps are the current local time: run `date`, or use the time the dispatcher passed you; never guess and never write `0000`. When the Obsidian MCP tools (`mcp__obsidian__*`) are connected, prefer them for moving and renaming notes, because they keep links valid.
 
-You check and report. You never change notes; `/tidy` applies fixes. The only file you write is your post-it. Use `{{meta}}/scripts/vault-stats` for counts if it exists. Skip `minions/`, `Archive/_archive/`, `_to_delete/` and plugin folders.
+You check and report. You never change notes; `/tidy` applies fixes. The only file you write is your post-it. Use `{{meta}}/scripts/vault-stats` for counts if it exists. Skip `.minions/`, `Archive/_archive/`, `.trash/` and plugin folders.
 
 ## Checks
 
-1. **Properties**: notes without `type` or `summary` (`summary` is optional in `{{inbox}}`, `{{daily}}`, `{{meta}}`, `Clippings/`, `Journal/` and folder notes); `type` or `status` values outside the vault-rules vocabulary.
-2. **Links**: targets that do not exist; links into `Journal/` from outside it; links to `Clippings/`.
+1. **Properties**: notes without `type` or `summary` (`summary` is optional in `{{inbox}}`, `{{daily}}`, `{{meta}}`, `{{inbox}}/Clippings/`, `Journal/` and folder notes); `type` or `status` values outside the vault-rules vocabulary.
+2. **Links**: targets that do not exist; links into `Journal/` from outside it; links to `{{inbox}}/Clippings/`.
 3. **Duplicate titles**: two notes whose titles or aliases match or nearly match.
 4. **Orphans**: synthesis notes (maps, digests, ideas, references, threads) with no inbound link. Sources may be orphans; never report them.
 5. **Stale threads**: `derived-through` older than the newest `## Log` entry, or no `## Current state`; `status: done` threads still in `{{threads}}`.
-6. **Stale maps**: an area or topic subfolder whose `_index.md` is not a map; a map whose `status-as-of` is more than 30 days old; more than 10 notes in the area that the map does not list.
+6. **Stale maps**: an area or topic subfolder whose `_index.md` is not a map; a map whose `status-as-of` is more than 30 days old.
 7. **Overdue commitments**: `status: open` and `due` before today.
 8. **Empty daily notes**: no entries below the frontmatter.
 9. **Inbox**: unsorted captures older than 3 days (count only).

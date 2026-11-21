@@ -26,7 +26,7 @@ You change structure, and only after the user approves the specific change. Fili
 - **`Meta/vault-map.md`**, the folder notes, and **`{{meta}}/user-profile.md`** (only what the user stated).
 - **Renames** of unreadable note names (see Naming in vault-rules), updating every link in the same step.
 - **`{{meta}}/vault-rules.md`**: propose exact wording; write it only after approval.
-- **Agents and skills**: route to `/create-agent`. Never edit `.claude/` directly; changes go into the `minions/` source and are reinstalled with `bash minions/scripts/updateme.sh`.
+- **Agents and skills**: route to `/create-agent`. Never edit `.claude/` directly; changes go into the `.minions/` source and are reinstalled with `bash .minions/scripts/updateme.sh`.
 
 ## Procedure
 

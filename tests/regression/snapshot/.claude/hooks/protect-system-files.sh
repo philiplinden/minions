@@ -3,7 +3,7 @@
 # Hook: Protect System Files (PreToolUse on Write/Edit)
 # =============================================================================
 # Prevents agents from accidentally overwriting core crew files at runtime.
-# These files are generated from the minions/ source: change the source and
+# These files are generated from the .minions/ source: change the source and
 # reinstall instead. Custom agents in the platform agents directory and the
 # agent registry are allowed. Messages go to stderr, which is what the model
 # sees when a PreToolUse hook exits 2. Bash commands are not checked.
@@ -29,7 +29,7 @@ DISPATCHER_NAME=$(echo "$INPUT" | jq -r '.dispatcher_name // "CLAUDE.md"' 2>/dev
 
 # ── Dispatcher file: never modify at runtime ──────────────────────────────
 if [[ "$BASENAME" == "$DISPATCHER_NAME" && "$FILE" != *"$PLATFORM_DIR/"* ]]; then
-  echo "BLOCKED: $DISPATCHER_NAME is generated from the dispatcher source in minions/. Edit that file, then run: bash minions/scripts/updateme.sh --yes" >&2
+  echo "BLOCKED: $DISPATCHER_NAME is generated from the dispatcher source in .minions/. Edit that file, then run: bash .minions/scripts/updateme.sh --yes" >&2
   exit 2
 fi
 
@@ -38,7 +38,7 @@ CORE_AGENTS="architect.md scribe.md sorter.md seeker.md librarian.md postman.md"
 if [[ "$FILE" == *"$PLATFORM_DIR/agents/"* ]]; then
   for core in $CORE_AGENTS; do
     if [[ "$BASENAME" == "$core" ]]; then
-      echo "BLOCKED: $BASENAME is generated. Edit minions/agents/$BASENAME, then run: bash minions/scripts/updateme.sh --yes" >&2
+      echo "BLOCKED: $BASENAME is generated. Edit .minions/agents/$BASENAME, then run: bash .minions/scripts/updateme.sh --yes" >&2
       exit 2
     fi
   done
@@ -48,7 +48,7 @@ fi
 
 # ── Skills: never modify at runtime ─────────────────────────────────────────
 if [[ "$FILE" == *"$PLATFORM_DIR/skills/"* ]]; then
-  echo "BLOCKED: skills are generated. Edit minions/skills/<name>/SKILL.md, then run: bash minions/scripts/updateme.sh --yes" >&2
+  echo "BLOCKED: skills are generated. Edit .minions/skills/<name>/SKILL.md, then run: bash .minions/scripts/updateme.sh --yes" >&2
   exit 2
 fi
 
@@ -58,7 +58,7 @@ if [[ "$FILE" == *"$PLATFORM_DIR/references/"* ]]; then
   for allowed in $USER_MUTABLE; do
     [[ "$BASENAME" == "$allowed" ]] && exit 0
   done
-  echo "BLOCKED: $BASENAME is generated. Edit minions/references/$BASENAME, then run: bash minions/scripts/updateme.sh --yes" >&2
+  echo "BLOCKED: $BASENAME is generated. Edit .minions/references/$BASENAME, then run: bash .minions/scripts/updateme.sh --yes" >&2
   exit 2
 fi
 

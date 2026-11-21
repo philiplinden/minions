@@ -29,7 +29,7 @@ Ask one question at a time (`AskUserQuestion`). After each answer, write the pha
 
 ## Generate
 
-Only after the user confirms, write `minions/agents/<name>.md` in this shape (the description in the user's language, the body in English), then reinstall with `bash minions/scripts/updateme.sh --yes`:
+Only after the user confirms, write `.minions/agents/<name>.md` in this shape (the description in the user's language, the body in English), then reinstall with `bash .minions/scripts/updateme.sh --yes`:
 
 ```markdown
 ---
@@ -63,12 +63,12 @@ You never call agents yourself.
 
 Capabilities: `read`, `write`, `edit`, `bash`, `webfetch`, `websearch`, `obsidian`, `obsidian-read`. Models: `low`, `mid`, `high` (default `mid`).
 
-Then add a row to the table in `minions/references/agents-registry.md`, just above the `MBIFC:CUSTOM_AGENTS` markers (Name, Role, Input, Output, `active`), log the creation in `{{meta}}/agent-log.md`, and tell the user the trigger phrases to try.
+Then add a row to the table in `.minions/references/agents-registry.md`, just above the `MBIFC:CUSTOM_AGENTS` markers (Name, Role, Input, Output, `active`), log the creation in `{{meta}}/agent-log.md`, and tell the user the trigger phrases to try.
 
 ## List, edit, remove
 
 - **List**: read the registry; show core agents, then custom agents with status.
-- **Edit**: show the agent's current purpose, triggers, capabilities, folders and output; ask what to change; edit `minions/agents/<name>.md`, update its registry row, reinstall, log.
-- **Remove** (custom agents only, after an explicit yes): move `minions/agents/<name>.md` to `_to_delete/`, set its registry row to `disabled`, reinstall, log.
+- **Edit**: show the agent's current purpose, triggers, capabilities, folders and output; ask what to change; edit `.minions/agents/<name>.md`, update its registry row, reinstall, log.
+- **Remove** (custom agents only, after an explicit yes): move `.minions/agents/<name>.md` to `.trash/`, set its registry row to `disabled`, reinstall, log.
 
-Core agents are not renamed or removed. If the user wants a core agent changed, edit its `minions/` source and reinstall, and say that the change is now part of the fork.
+Core agents are not renamed or removed. If the user wants a core agent changed, edit its `.minions/` source and reinstall, and say that the change is now part of the fork.

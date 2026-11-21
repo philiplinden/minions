@@ -47,7 +47,7 @@ gws calendar events list --params '{"calendarId":"primary","timeMin":"2026-11-23
 gws calendar events insert --params '{"calendarId":"primary"}' --json '{"summary":"...","start":{"dateTime":"..."},"end":{"dateTime":"..."}}'
 ```
 
-Sending (`messages send`) needs the `gmail.send` scope; see `minions/docs/gws-setup-guide.md`.
+Sending (`messages send`) needs the `gmail.send` scope; see `.minions/docs/gws-setup-guide.md`.
 
 **Fallback.** If `gws` is missing or not signed in, use the Gmail and Google Calendar MCP connectors if the session has them: search, read, create drafts, create events. They cannot send, archive, label or delete; say that `gws` is needed for those. If neither is available, say so and stop.
 

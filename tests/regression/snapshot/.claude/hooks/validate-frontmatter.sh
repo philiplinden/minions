@@ -8,7 +8,7 @@
 # exit 0 with the message on stderr; on Claude Code the same message is also
 # returned as additionalContext on stdout, which is how a PostToolUse hook
 # reaches the model when it exits 0.
-# Toolkit and config files (the platform dir, minions/, CLAUDE.md, AGENTS.md)
+# Toolkit and config files (the platform dir, .minions/, CLAUDE.md, AGENTS.md)
 # are not notes and are skipped.
 # =============================================================================
 
@@ -28,7 +28,7 @@ NAME=$(basename "$FILE")
 
 # ── Plumbing: not notes ─────────────────────────────────────────────────────
 case "$REL" in
-  "$PLATFORM_DIR"/*|*/"$PLATFORM_DIR"/*|minions/*|*/minions/*|.obsidian/*|.git/*|_to_delete/*) exit 0 ;;
+  "$PLATFORM_DIR"/*|*/"$PLATFORM_DIR"/*|.minions/*|*/minions/*|.obsidian/*|.git/*|.trash/*) exit 0 ;;
   CLAUDE.md|CLAUDE_ORIGINAL*.md|AGENTS.md|README.md) exit 0 ;;
 esac
 
@@ -66,7 +66,7 @@ has() { printf '%s\n' "$FM" | grep -qE "^$1:[[:space:]]*[^[:space:]]"; }
 MISSING=""
 has type || MISSING="type"
 case "$REL" in
-  "$INBOX"/*|"$DAILY"/*|"$META"/*|Clippings/*|Journal/*|_index.md|*/_index.md) ;;
+  "$INBOX"/*|"$DAILY"/*|"$META"/*|Journal/*|_index.md|*/_index.md) ;;
   *) has summary || MISSING="${MISSING:+$MISSING and }summary" ;;
 esac
 

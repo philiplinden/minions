@@ -48,15 +48,15 @@ derived-through: 2026-11-21
 - Log 2026-11-02 says the price is flat; [[20261030 Vendor call]] says +4%. Which is right?
 ```
 
-When the user confirms the current state, remove the `(derived, unconfirmed)` line.
+When the user confirms the current state, remove the `(derived, unconfirmed)` line. Also set the thread's `summary` to the current state in one line and update `derived-through`; the root `_index.md` shows both.
 
 ## area
 
-Regenerate the area's `_index.md` whole (and each topic subfolder's or topic list's `_index` when the area has them), in the shape vault-rules gives under Entry points: frontmatter (`type: map`, `status: current`, `summary`, `status-as-of`, `tags: [linker-exclude]`), an overview of two or three sentences, "Start here" (up to 5 notes), one `##` section per topic with `- [[Note]] - summary` lines, then "Superseded and duplicates". Read every note's `summary` and `topics`; where a summary is missing, write it into that note's frontmatter first. Keep existing topic names; add a topic only for three or more notes. Plain links only.
+Regenerate the area's `_index.md` whole (and each topic subfolder's or topic list's `_index` when the area has them), in the shape vault-rules gives under Entry points: frontmatter (`type: map`, `status: current`, `summary`, `status-as-of`, `tags: [linker-exclude]`), an overview of two or three sentences, "Start here" (up to 5 notes), "Where things stand (derived)", cross-topic notes, and contradictions to resolve; then keep (or add) the `## All notes` Base block from vault-rules. Do not write per-note lists: the Base renders them from properties. Topic subfolders' `_index.md` are a one-line gist plus a Base. Read every note's `summary` and `topics`; where a summary is missing, write it into that note's frontmatter first. Keep existing topic names; add a topic only for three or more notes.
 
 ## home
 
-Regenerate the root `_index.md`: frontmatter (`type: map`, `summary`, `status-as-of`, `tags: [linker-exclude]`); `## Active threads`, one line each, `- [[Thread]] - current state in one line (as of YYYY-MM-DD)`; `## Open commitments`, soonest due first, `- [[Commitment]] - owed to X, due YYYY-MM-DD`; `## Areas`, a link to every area `_index.md`. Nothing from `Journal/`.
+Regenerate the written parts of the root `_index.md`: `## Needs Philip` (the most important open questions and contradictions from threads and area maps, one line each with a link) and `## Areas` (a link to every area `_index.md` with one line on what it holds). Keep its Base blocks (active threads, commitments, inbox): they render from thread and commitment properties, so keep each thread's `summary` (its current state in one line) and `flags` (`money`, `owed`) accurate instead of writing lists. Nothing from `Journal/`.
 
 ## import
 

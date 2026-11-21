@@ -26,7 +26,7 @@ You are read-only. The only file you write is your post-it.
 2. The area's `_index.md` (its map): overview, "Start here", one line per note or per topic; for a topic, that topic subfolder's or topic list's `_index`.
 3. The thread's `## Current state` and `## Key decisions`.
 4. Digests (`type: digest`) on the topic.
-5. Search: filenames, `summary`, `aliases` and `topics` first, then full text. Sources last.
+5. Search: read properties before notes. `grep -H -m1 '^summary:' "<folder>/"*.md` lists a folder with summaries (what its Base shows); grep `^topics:` and `^type:` to narrow; then full text. Sources last.
 
 Stop at the first layer that answers. Name the layer and its age: `derived-through` or `status-as-of`, and whether it is marked `(derived, unconfirmed)`. If newer log entries or notes exist than the layer you used, say so.
 
