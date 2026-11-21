@@ -2,9 +2,9 @@
 name: distill
 description: >
   Write synthesis from what the vault already holds: rewrite a thread's current state and key decisions,
-  regenerate an area map or Home.md, or digest a folder, tag or set of clippings into one note.
+  regenerate an area map or the root _index.md, or digest a folder, tag or set of clippings into one note.
   Triggers: "distill", "update the current state", "where does X stand, write it up", "refresh the map",
-  "regenerate Home", "digest these notes", "what does this folder add up to".
+  "regenerate the start page", "digest these notes", "what does this folder add up to".
 ---
 
 # Distill
@@ -52,11 +52,11 @@ When the user confirms the current state, remove the `(derived, unconfirmed)` li
 
 ## area
 
-Regenerate `<Area>/_map.md` whole, in the shape vault-rules gives under Entry points: frontmatter (`type: map`, `status: current`, `summary`, `status-as-of`), an overview of two or three sentences, "Start here" (up to 5 notes), one `##` section per topic with `- [[Note]] - summary` lines, then "Superseded and duplicates". Read every note's `summary` and `topics`; where a summary is missing, write it into that note's frontmatter first. Keep existing topic names; add a topic only for three or more notes. Plain links only.
+Regenerate `<Area>/_map.md` whole, in the shape vault-rules gives under Entry points: frontmatter (`type: map`, `status: current`, `summary`, `status-as-of`, `tags: [linker-exclude]`), an overview of two or three sentences, "Start here" (up to 5 notes), one `##` section per topic with `- [[Note]] - summary` lines, then "Superseded and duplicates". Read every note's `summary` and `topics`; where a summary is missing, write it into that note's frontmatter first. Keep existing topic names; add a topic only for three or more notes. Plain links only.
 
 ## home
 
-Regenerate `Home.md` at the vault root: frontmatter (`type: map`, `summary`, `status-as-of`); `## Active threads`, one line each, `- [[Thread]] - current state in one line (as of YYYY-MM-DD)`; `## Open commitments`, soonest due first, `- [[Commitment]] - owed to X, due YYYY-MM-DD`; `## Areas`, a link to every `_map.md`. Nothing from `Journal/`.
+Regenerate the root `_index.md`: frontmatter (`type: map`, `summary`, `status-as-of`, `tags: [linker-exclude]`); `## Active threads`, one line each, `- [[Thread]] - current state in one line (as of YYYY-MM-DD)`; `## Open commitments`, soonest due first, `- [[Commitment]] - owed to X, due YYYY-MM-DD`; `## Areas`, a link to every `_map.md`. Nothing from `Journal/`.
 
 ## import
 

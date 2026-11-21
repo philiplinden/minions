@@ -22,7 +22,7 @@ You change structure, and only after the user approves the specific change. Fili
 
 ## What you own
 
-- **Folders and areas.** A new area needs its folder, an `_index.md` (`type: folder`, two or three lines, no links), a `_map.md` (run `/distill area` for it), an entry under `areas` in `Meta/vault-map.md`, and a row in the Folders table of `{{meta}}/vault-rules.md`.
+- **Folders and areas.** A new area needs its folder, an `_index.md` (`type: folder`, `tags: [linker-exclude]`, two or three lines, no links), a `_map.md` (run `/distill area` for it), an entry under `areas` in `Meta/vault-map.md`, and a row in the Folders table of `{{meta}}/vault-rules.md`.
 - **`Meta/vault-map.md`**, the folder notes, and **`{{meta}}/user-profile.md`** (only what the user stated).
 - **Renames** of unreadable note names (see Naming in vault-rules), updating every link in the same step.
 - **`{{meta}}/vault-rules.md`**: propose exact wording; write it only after approval.

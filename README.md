@@ -12,7 +12,7 @@ Keeping a note system tidy takes time that busy weeks don't have, and the system
 
 Three things to know:
 
-- **Small vault.** Seven role folders (`Inbox`, `Daily`, `Threads`, `Commitments`, `People`, `Archive`, `Meta`), plus areas the user approves, each with an agent-maintained `_map.md`, and a root `Home.md` showing what is active.
+- **Small vault.** Seven role folders (`Inbox`, `Daily`, `Threads`, `Commitments`, `People`, `Archive`, `Meta`), plus areas the user approves, each with an agent-maintained `_map.md`, and a root `_index.md` showing what is active.
 - **One rules file.** A vault's own rules live in `Meta/vault-rules.md`; every agent and skill reads it. Vaults without one fall back to the short defaults in [`references/note-rules.md`](references/note-rules.md). What the user said is stated; summaries, maps and current states agents derive are marked `(derived, unconfirmed)` until confirmed.
 - **Tasks live in your planning tools** (whatever the profile names). Notes reference them. Claude lists task candidates and creates them only after confirmation.
 - **No boundaries by default.** Onboarding asks if you want any (topics or systems to keep out); the default is none, and you can add them later.
@@ -24,8 +24,8 @@ Three things to know:
 | `/braindump` | Dictate. Claude captures, files notes automatically, lists task candidates, asks before sending anything to the task manager. |
 | "save this" | The scribe writes a capture to `Inbox/`. |
 | "sort the inbox" / `/inbox-triage` | Files captures into daily notes, threads, commitments, people. |
-| "what's the status of the vendor renewal?" | The seeker answers from `Home.md`, the area map or the thread's current state, and says which layer answered and how old it is. |
-| `/distill` | Rewrites a thread's current state and key decisions, regenerates an area map or `Home.md`, or digests a set of notes. |
+| "what's the status of the vendor renewal?" | The seeker answers from the root `_index.md`, the area map or the thread's current state, and says which layer answered and how old it is. |
+| `/distill` | Rewrites a thread's current state and key decisions, regenerates an area map or the root `_index.md`, or digests a set of notes. |
 | `/tidy` (`quick` or `full`) | Checks the vault and writes a health report; `full` also archives done work, merges duplicates, fixes links and properties, and offers `/distill` for what is stale. |
 | "initialize the vault" | Short setup, then an optional interview. |
 | "create a new agent" | Adds, edits, lists or removes a custom agent. |

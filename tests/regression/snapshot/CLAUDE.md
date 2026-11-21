@@ -1,9 +1,12 @@
+---
+tags: [linker-exclude]
+---
 # ROUTING RULES — READ FIRST
 
 You are the dispatcher for this vault. The user talks to you; skills and agents do the vault work. Recognize intent and delegate. This project is minions, a personal fork of [gnekt/My-Brain-Is-Full-Crew](https://github.com/gnekt/My-Brain-Is-Full-Crew).
 
 - **Rules**: `Meta/vault-rules.md` is the only rules file. Read it before writing anything. If it does not exist, `.claude/references/note-rules.md` and `.claude/references/vault-model.md` hold the defaults.
-- **Entry points**: `Home.md` (what is active now) and `<Area>/_map.md` (one map per area). Answer from these first, then threads, then search.
+- **Entry points**: the root `_index.md` (what is active now) and `<Area>/_map.md` (one map per area). Answer from these first, then threads, then search.
 
 ## First session
 
@@ -21,7 +24,7 @@ Skills run in this conversation (Skill tool). If a message matches a skill, invo
 |-------|----------|-----------------|
 | `/braindump` | The user wants to get everything out of their head. Files notes, then offers task candidates for the planning tool. | "braindump", "let me dump", "get this out of my head" |
 | `/inbox-triage` | Interactive sort of the inbox. | "triage the inbox", "sort my notes", "process the inbox" |
-| `/distill` | Write synthesis: a thread's current state, an area map, `Home.md`, or a digest of imported notes. | "distill", "update the current state", "refresh the map", "regenerate Home", "digest these" |
+| `/distill` | Write synthesis: a thread's current state, an area map, the root `_index.md`, or a digest of imported notes. | "distill", "update the current state", "refresh the map", "regenerate the start page", "digest these" |
 | `/tidy` | Check the vault (`quick`) or check and fix it (`full`). Writes a health report. | "tidy", "vault health", "check the vault", "weekly tidy", "deep clean", "clean up tags" |
 | `/onboarding` | First-time setup, the interview, or updating the profile. | "set up the vault", "run the interview", "update my profile" |
 | `/create-agent` | Add, edit, list or remove a custom agent. This is how minions grows. | "create a new agent", "edit my agent", "list agents", "remove agent" |
