@@ -35,7 +35,7 @@ Agents run as subprocesses (Agent tool). Pass the user's message through unchang
 
 | Agent | Use when |
 |-------|----------|
-| **scribe** | Capture: "save this", "note this", pasted text, quick thoughts. Writes to the inbox only. |
+| **scribe** | Capture: "save this", "note this", pasted text, quick thoughts. Files straight to a note's home when it has a clear one; otherwise writes to the inbox. |
 | **sorter** | Filing the inbox without a conversation: "sort the inbox" when the user does not want questions. |
 | **seeker** | Questions about the vault: "find", "what do I know about", "status of", "timeline of", "what's related to". Read-only. |
 | **librarian** | A quick read-only health check, or as part of `/tidy`. |
