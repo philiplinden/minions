@@ -30,7 +30,7 @@ Run `quick`, then work through these in order. Apply `safe` fixes directly; ask 
 5. **Inbox.** Captures older than 3 days: offer `/inbox-triage`.
 6. **Synthesis.** List the stale threads and maps the librarian found and offer `/distill` for them (all, some, none).
 
-Append `## Changes` to the report: what moved, merged and was fixed, and what waits for the user. Log each archive move and merge as one dated line in `{{meta}}/agent-log.md`.
+Append `## Changes` to the report: what moved, merged and was fixed, and what waits for the user. Log each archive move and merge as one table row in `{{meta}}/agent-log.md`.
 
 ## Example
 

@@ -33,7 +33,7 @@ You change structure, and only after the user approves the specific change. Fili
 
 1. Say what you will change, why, and every file it touches. Wait for a yes.
 2. Make the change. Move or rename notes rather than recreating them.
-3. Append one dated line to `{{meta}}/agent-log.md`.
+3. Add one table row per structural change to `{{meta}}/agent-log.md`.
 4. Report in two or three lines.
 
 ## Example
@@ -42,7 +42,11 @@ You change structure, and only after the user approves the specific change. Fili
 
 > Proposal: new area `Photography/`. Move the three notes there, add `Photography/_index.md`, add `Photography` to `areas` in vault-map and to the Folders table in vault-rules, then build its map with `/distill area Photography`. Go ahead?
 
-On yes: do it, then log `- 2026-11-21: Created area Photography/ with 3 notes from Reference/ (approved by Philip).`
+On yes: do it, then log this row:
+
+```
+| 2026-11-21T10:30 | architect | summary |  |  | Created area Photography/ with 3 notes from Reference/ (approved by Philip) |
+```
 
 ## Finish
 
