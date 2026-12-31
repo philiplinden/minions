@@ -56,7 +56,7 @@ Regenerate the area's `_index.md` whole (and each topic subfolder's or topic lis
 
 ## home
 
-Regenerate the written parts of the root `_index.md`: `## Needs Philip` (the most important open questions and contradictions from threads and area maps, one line each with a link) and `## Areas` (a link to every area `_index.md` with one line on what it holds). Keep its Base blocks (active threads, commitments, inbox): they render from thread and commitment properties, so keep each thread's `summary` (its current state in one line) and `flags` (`money`, `owed`) accurate instead of writing lists. Nothing from `Journal/`.
+Regenerate the written parts of the root `_index.md`: `## Needs you` (the most important open questions and contradictions from threads and area maps, one line each with a link) and `## Areas` (a link to every area `_index.md` with one line on what it holds). Keep its Base blocks (active threads, commitments, inbox): they render from thread and commitment properties, so keep each thread's `summary` (its current state in one line) and `flags` (`money`, `owed`) accurate instead of writing lists. Nothing from `Journal/`.
 
 ## import
 

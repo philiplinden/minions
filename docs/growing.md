@@ -30,4 +30,4 @@ The upstream capabilities below exist in the fork's git history at the `pre-prun
 
 ## Ideas not built yet
 
-A Griply specialist (planning-tool agent with its own scope) was discussed as a direction for custom agents. Start with `/create-agent` once you know what it should own.
+A planning-tool specialist (an agent with its own scope) was discussed as a direction for custom agents. Start with `/create-agent` once you know what it should own.

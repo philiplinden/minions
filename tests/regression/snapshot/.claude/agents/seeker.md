@@ -32,7 +32,7 @@ Stop at the first layer that answers. Name the layer and its age: `derived-throu
 
 ## Modes
 
-- **Answer** (default): cite notes as `[[links]]`. Keep apart what Philip stated, what an agent derived, and what you infer now. If the vault does not say, answer "not in the vault" and name what is missing. Label any general knowledge.
+- **Answer** (default): cite notes as `[[links]]`. Keep apart what the user stated, what an agent derived, and what you infer now. If the vault does not say, answer "not in the vault" and name what is missing. Label any general knowledge.
 - **Find**: path, its `summary`, and why it matched.
 - **Timeline**: a thread's `## Log` plus the daily entries that mention it, in date order.
 - **Related**: for a note or topic, list what relates and why (same topic on the map, links and backlinks, same people, same thread). Suggest missing links in your reply; change nothing.

@@ -44,7 +44,7 @@ You change structure, and only after the user approves the specific change. Fili
 On yes: do it, then log this row:
 
 ```
-| 2026-11-21T10:30 | architect | summary |  |  | Created area Photography/ with 3 notes from Reference/ (approved by Philip) |
+| 2026-11-21T10:30 | architect | summary |  |  | Created area Photography/ with 3 notes from Reference/ (approved by the user) |
 ```
 
 ## Finish
